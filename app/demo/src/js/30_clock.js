@@ -1,12 +1,12 @@
-/* ---------- gün saati ---------- */
+/* ---------- day clock ---------- */
 let T=DAY.startAt;
 let playing=false, speed=20, sel=0, filt='all', lastFrame=0, lastDraw=0;
 
-/* Bir macin gun saatindeki durumu.
-   Gun saati ile oyun saati 1:1: 1x hizda ekrandaki sure saniyede bir saniye azalir.
-   Oyun saati surekli akar, skor ise son gelen olaydan okunur.
+/* State of a game at the current day time.
+   Day clock and game clock run 1:1: at 1x speed the clock on screen goes down one second per second.
+   The game clock runs continuously; the score is read from the latest event.
    A finished game has a known result: p is 1 or 0 for the winner, not the model's value at the last event.
-   Veride olaylar arasinda satir yok: olaylar ortalama 6, en fazla 30 oyun saniyesi arayla geliyor. */
+   The data has no rows between events: events come on average 6, at most 30 game seconds apart. */
 function stateOf(g){
   const last=g.ev[g.ev.length-1], tot=last[0], e0=T-g.tip;
   if(e0<=0)return {s:'pre',p:g.pre,h:0,a:0,pe:1,rem:720,k:0,el:0};

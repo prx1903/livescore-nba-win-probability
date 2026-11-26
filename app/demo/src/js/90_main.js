@@ -1,4 +1,4 @@
-/* ---------- çizim ---------- */
+/* ---------- drawing ---------- */
 function drawMatch(){syncFeed();const g=G[sel],st=ST[sel];setTeamVars(document.documentElement,g);drawHero(g,st);drawCurve(g,st);drawRest(g,st);updateData();drawHome(g);drawDist(g,st);drawWhy(g,st);drawScale(g)}
 /* each row of the list carries the colours of its own two teams */
 function paintRows(){ROW.forEach((r,i)=>setTeamVars(r.b,G[i]))}
@@ -11,26 +11,26 @@ function draw(){
   drawMatch();
 }
 
-/* ---------- oynatma ---------- */
+/* ---------- playback ---------- */
 function frame(ts){
   if(playing){
     const dt=lastFrame?(ts-lastFrame)/1000:0; lastFrame=ts;
     T=Math.min(DAY.dayEnd,T+dt*speed);
     if(T>=DAY.dayEnd)setPlay(false);
     if(ts-lastDraw>100){lastDraw=ts;draw()}
-    else animCourt();                                /* saha her karede akar */
+    else animCourt();                                /* the court moves every frame */
   }
   requestAnimationFrame(frame);
 }
-function setPlay(on){playing=on;lastFrame=on?performance.now():0;  /* ilk kare kaybolmasin diye */
-  el('play').textContent=on?'❚❚':'▶';el('play').title=on?'Duraklat':'Oynat'}
+function setPlay(on){playing=on;lastFrame=on?performance.now():0;  /* so that the first frame is not lost */
+  el('play').textContent=on?'❚❚':'▶';el('play').title=on?'Pause':'Play'}
 el('play').onclick=()=>setPlay(!playing);
 el('feedMode').onchange=e=>{feedMode=e.target.value;syncFeed();draw()};
 el('speed').onchange=e=>{speed=+e.target.value};
 el('scrub').min=DAY.dayStart; el('scrub').max=DAY.dayEnd; el('scrub').step=30;
 el('scrub').oninput=e=>{T=+e.target.value;draw()};
 
-/* ---------- görünüm ve tema ---------- */
+/* ---------- view and theme ---------- */
 function view(v){
   el('viewMatches').classList.toggle('hidden',v==='model');
   el('viewModel').classList.toggle('hidden',v!=='model');

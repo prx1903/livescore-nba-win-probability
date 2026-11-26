@@ -1,5 +1,5 @@
-/* ---------- maç listesi: satırlar bir kez kurulur, sonra yerinde güncellenir ----------
-   (her karede yeniden kurulsaydı, akış oynarken satıra tıklamak çalışmazdı) */
+/* ---------- game list: rows are built once, then updated in place ----------
+   (if they were rebuilt every frame, clicking a row while the replay plays would not work) */
 const ROW=[];
 function makeRow(i){
   const g=G[i], b=document.createElement('button');
@@ -9,7 +9,7 @@ function makeRow(i){
          <div class="tm th"><span>${g.home}</span><span class="sh"></span></div></div>
     <div class="pr"><span class="num pp"></span><br><span class="pf"></span></div>
     <div class="minibar"><i class="aa"></i><i class="hh"></i></div>
-    <div class="rowwarn" hidden></div>${g.syn?'<div class="syntag">üretilmiş maç, gerçek değil</div>':''}`;
+    <div class="rowwarn" hidden></div>${g.syn?'<div class="syntag">generated game, not real</div>':''}`;
   b.addEventListener('pointerdown',()=>{sel=i;markSel();drawMatch()});
   const q=c=>b.querySelector(c);
   ROW[i]={b,when:q('.when'),ta:q('.ta'),th:q('.th'),sa:q('.sa'),sh:q('.sh'),
@@ -20,14 +20,14 @@ G.forEach((g,i)=>makeRow(i));
 function updateRow(i){
   const g=G[i], st=ST[i], r=ROW[i], pre=st.s==='pre', ph=pct(st.p);
   r.when.innerHTML=pre?hhmm(g.tip)
-    :st.s==='live'?`<span class="live"><span class="dot"></span>P${st.pe}</span><br>${mmss(st.rem)}`:'Bitti';
+    :st.s==='live'?`<span class="live"><span class="dot"></span>${perName(st.pe)}</span><br>${mmss(st.rem)}`:'Final';
   r.sa.textContent=pre?'':st.a; r.sh.textContent=pre?'':st.h;
   r.ta.className='tm ta'+(st.a>st.h?' lead':'')+(pre?' dim':'');
   r.th.className='tm th'+(st.h>st.a?' lead':'')+(pre?' dim':'');
   r.pp.textContent=(ph>=50?pcs:pcsA)(st.p,st.s==='final'); r.pf.textContent=ph>=50?g.home:g.away;
   r.aa.style.width=(100-ph)+'%'; r.hh.style.width=ph+'%';
   const fs=feedState(i);
-  r.warn.hidden=!(st.s==='live'&&(fs.s==='warn'||fs.s==='bad')); r.warn.textContent=fs.s==='bad'?'veri bayat':'veri uyarısı';
+  r.warn.hidden=!(st.s==='live'&&(fs.s==='warn'||fs.s==='bad')); r.warn.textContent=fs.s==='bad'?'data stale':'data warning';
 }
 let sig='';
 /* Rows in the order they are shown: groups live, not started, finished; inside a group by game index.
@@ -35,7 +35,7 @@ let sig='';
 function listOrder(states,f){
   const by={live:[],pre:[],final:[]};
   states.forEach((s,i)=>by[s.s].push(i));
-  return [['Canlı','live'],['Başlamadı','pre'],['Bitti','final']]
+  return [['Live','live'],['Upcoming','pre'],['Final','final']]
     .filter(([,k])=>by[k].length&&(f==='all'||f===k)).map(([lab,k])=>({lab,k,ix:by[k]}));
 }
 function layoutList(){
@@ -54,10 +54,10 @@ function layoutList(){
 function markSel(){ROW.forEach((r,i)=>r.b.setAttribute('aria-current',i===sel))}
 function drawListCounts(){
   const c={live:0,pre:0,final:0}; ST.forEach(s=>c[s.s]++);
-  el('cnt').textContent=`${G.length} maç`;
+  el('cnt').textContent=`${G.length} games`;
   el('filters').querySelectorAll('button').forEach(b=>{
     b.setAttribute('aria-pressed',b.dataset.f===filt);
-    if(b.dataset.f!=='all')b.textContent=({live:'Canlı',final:'Bitti',pre:'Başlamadı'})[b.dataset.f]+' '+c[b.dataset.f];
+    if(b.dataset.f!=='all')b.textContent=({live:'Live',final:'Final',pre:'Upcoming'})[b.dataset.f]+' '+c[b.dataset.f];
   });
 }
 

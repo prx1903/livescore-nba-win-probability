@@ -7,7 +7,7 @@
   --accent:#ffb351; --btn-ink:#24150b;
   --warn:#ffb351; --warn-wash:rgba(255,179,81,.14); --bad:#ff8a7a; --good:#7fd6a0;
   --r-s:10px; --r-m:18px;
-  --sx-model:#199e70; --sx-base:#9085e9;   /* dogruluk grafikleri: model / yalniz mac oncesi (dogrulandi) */
+  --sx-model:#199e70; --sx-base:#9085e9;   /* accuracy charts: model / pregame only (checked) */
   --f-body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-num:"Big Shoulders Display","Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
 }
@@ -27,7 +27,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 a{color:var(--accent)}
 .num{font-family:var(--f-num);font-weight:700;letter-spacing:.01em;font-variant-numeric:tabular-nums}
 
-/* ---------- üst şerit ---------- */
+/* ---------- top bar ---------- */
 .top{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:22px;
   padding:0 20px;height:56px;background:color-mix(in srgb,var(--page) 88%,transparent);
   backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -47,14 +47,14 @@ a{color:var(--accent)}
 .spd select{padding:4px 6px}
 @media (max-width:1180px){#scrub{width:110px}}
 
-/* ---------- sayfa yerleşimi ---------- */
+/* ---------- page layout ---------- */
 .app{display:grid;grid-template-columns:304px minmax(0,1fr) 320px;gap:16px;
   max-width:1620px;margin:0 auto;padding:16px 20px 60px;align-items:start}
 .rail,.rail-r{position:sticky;top:72px;max-height:calc(100vh - 92px);overflow:auto}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m)}
 .panel>h3{padding:13px 16px 11px;font-size:13px;color:var(--ink-2);border-bottom:1px solid var(--line);font-weight:600}
 
-/* ---------- maç listesi ---------- */
+/* ---------- game list ---------- */
 .lhead{display:flex;align-items:center;justify-content:space-between;padding:13px 16px 10px}
 .lhead .d{font-weight:600}
 .lhead .n{font-size:13px;color:var(--muted)}
@@ -85,7 +85,7 @@ a{color:var(--accent)}
 .rowwarn{color:var(--warn);font-size:12px}
 .mrow .syntag{grid-column:2/4;color:var(--muted);font-size:12px}
 
-/* ---------- maç başlığı ---------- */
+/* ---------- game header ---------- */
 .hero{padding:18px 22px 22px}
 .status{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);margin-bottom:14px;flex-wrap:wrap}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 10px;border-radius:999px;
@@ -106,7 +106,7 @@ a{color:var(--accent)}
 .pts{font-family:var(--f-num);font-size:54px;line-height:1}
 .score .dash{font-family:var(--f-num);font-size:30px;color:var(--muted);line-height:1}
 
-/* ---------- halat çekme ---------- */
+/* ---------- tug of war ---------- */
 .tug{margin-top:20px}
 .tug .bar{height:34px;border-radius:12px;overflow:hidden;display:flex;border:1px solid var(--line)}
 .tug .bar i{display:block;position:relative}
@@ -116,13 +116,13 @@ a{color:var(--accent)}
 .tug .lab .num{font-size:22px;color:var(--ink);margin-right:6px}
 .tug p{margin:12px 0 0;color:var(--ink-2);max-width:66ch}
 
-/* ---------- grafik ---------- */
+/* ---------- chart ---------- */
 .chart{padding:4px 22px 20px}
 .chart h3{font-size:14px;margin-bottom:6px}
 .chart .cap{font-size:12.5px;color:var(--muted);margin:0 0 8px}
 svg.curve{width:100%;height:auto;display:block}
 
-/* ---------- bölümler ---------- */
+/* ---------- sections ---------- */
 .sec{margin-top:16px}
 .sec>button{width:100%;display:flex;align-items:center;gap:10px;padding:14px 18px;text-align:left}
 .sec>button .t{font-weight:600}
@@ -139,7 +139,7 @@ svg.curve{width:100%;height:auto;display:block}
 .kv dt{color:var(--muted)}
 .kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 
-/* ---------- sağ sütun ---------- */
+/* ---------- right column ---------- */
 .rail-r>*+*{margin-top:14px}
 .sum{padding:12px 16px 16px;font-size:14px}
 .sum .big{display:flex;gap:18px;margin-bottom:10px}
@@ -147,7 +147,7 @@ svg.curve{width:100%;height:auto;display:block}
 .sum .big div em{font-style:normal;font-size:12px;color:var(--muted)}
 .sum p{margin:6px 0 0;color:var(--ink-2)}
 .feedlist{padding:6px 0 10px;font-size:13px}
-/* saha: son sutlarin yeri */
+/* court: where the latest shots were taken */
 .courtwrap{padding:12px 16px 2px}
 .court{display:block;width:100%;height:auto}
 .court .clines{fill:none;stroke:var(--axis);stroke-width:.22}
@@ -164,7 +164,7 @@ svg.curve{width:100%;height:auto;display:block}
 .court .btrail{fill:none;stroke-width:.55;stroke-linecap:round;stroke-linejoin:round}
 .court .bshadow{fill:var(--ink)}
 .court .ball{stroke:var(--surface);stroke-width:.32}
-/* sut efekti: gun saatiyle degil gercek saatle 1,5 sn surer, her hizda gorunur */
+/* shot effect: lasts 1.5 s of real time (not day time), visible at every speed */
 .court .bhalo{opacity:0}
 .court .fx-arc{fill:none;stroke-width:.42;stroke-dasharray:1 .7;stroke-linecap:round;animation:fxFade 1.5s ease-out forwards}
 .court .fx-burst,.court .fx-rim{fill:none;stroke-width:.5;transform-box:fill-box;transform-origin:center;animation:fxBurst .75s ease-out forwards}
@@ -199,7 +199,7 @@ svg.curve{width:100%;height:auto;display:block}
 .datapanel small{display:block;margin-top:10px;color:var(--muted)}
 .linkbtn{color:var(--accent);text-decoration:underline;text-underline-offset:3px;font-size:13px}
 
-/* ---------- model görünümü ---------- */
+/* ---------- model view ---------- */
 .model{max-width:980px;margin:0 auto;padding:22px 20px 70px}
 .model h1{font-size:26px}
 .model .lead{color:var(--ink-2);max-width:72ch;margin:8px 0 22px}
@@ -218,7 +218,7 @@ ul.rules{margin:0;padding-left:20px;color:var(--ink-2);font-size:14px}
 ul.rules li{margin:5px 0}
 select{background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:inherit}
 .note{font-size:13px;color:var(--muted);margin-top:10px}
-/* dogruluk grafikleri */
+/* accuracy charts */
 .chartbox{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);padding:14px 16px 8px}
 .chartbox svg{display:block;width:100%;height:auto;max-width:var(--cw,600px)}
 #calChart{--cw:500px;max-width:534px} #timeChart{--cw:640px;max-width:674px}
@@ -236,7 +236,7 @@ select{background:var(--surface-2);color:var(--ink);border:1px solid var(--line)
   .rail,.rail-r{position:static;max-height:none}
   .pts{font-size:44px}
 }
-/* ---------- skor dağılımı ---------- */
+/* ---------- score distribution ---------- */
 .dist{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding-top:14px}
 .dist>div{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:var(--r-s);padding:10px 4px 8px;text-align:center}
 .dist>div>i{position:absolute;left:0;right:0;bottom:0;opacity:.28}

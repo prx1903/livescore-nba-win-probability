@@ -1,25 +1,25 @@
 """
-Canlı akış simülasyonu: geçmiş bir maçı olay olay "canlı yayın" gibi akıtır.
-  üretici (thread)  -> kuyruk (Queue) -> tüketici: olayı kontrol eder, skor/süre durumunu günceller, olasılığı hesaplar, yazdırır.
+Live feed simulation: plays a past game event by event, like a live broadcast.
+  producer (thread)  -> queue (Queue) -> consumer: checks the event, updates the score/clock state, computes the probability, prints it.
 
-Kullanım:
-  python3 live_replay.py --data <veri_klasoru> --model model_coefficients.json --game <game_id> [--speed 20] [--out live_state.json]
-  --speed 0   : bekleme yok (test için). --speed 1: oyun saati gerçek hızda (çeyrek araları yok sayılır).
-  --list      : veri klasöründeki test maçlarından birkaç game_id gösterir.
-Her olayda --out dosyasına son durum yazılır; bir arayüz bu dosyayı okuyarak canlı gösterim yapabilir.
+Usage:
+  python3 live_replay.py --data <data_folder> --model model_coefficients.json --game <game_id> [--speed 20] [--out live_state.json]
+  --speed 0   : no waiting (for tests). --speed 1: game clock at real speed (breaks between quarters are skipped).
+  --list      : shows a few game_ids from the test games in the data folder.
+After every event the latest state is written to the --out file; an interface can read this file to show the game live.
 
-Üretilmiş maç (gerçek değil; src/simulation/game_simulator.py):
+Generated game (not real; src/simulation/game_simulator.py):
   python3 live_replay.py --model model_coefficients.json --sim --home BOS --away LAL --season 2025 [--sim-seed 7] [--speed 60]
-  --home/--away/--season verilmezse rastgele seçilir. Güçler o sezonun takım puanlarından gelir; aynı tohum aynı maçı verir.
-  --data gerekmez; --repo verilmezse deponun kök klasörü kullanılır.
+  If --home/--away/--season are not given, they are picked at random. Strengths come from that season's team ratings; the same seed gives the same game.
+  --data is not needed; without --repo the repository root is used.
 
-Eksik ve geciken veri (bkz. feed_checks.py):
-  - Bozuk ya da eksik olaylar atlanır veya uyarıyla kabul edilir; model yalnızca kabul edilen son durumu kullanır.
-  - --stale-after saniye (gerçek saat) yeni olay gelmezse durum dosyasında "stale": true yazılır ve uyarı basılır.
-  - Maç öncesi çizgi yoksa bu açıkça bildirilir.
-  Test için eksik/geciken veri üretme:
-  --drop-rate 0.3          : olayların %30'unu rastgele düşür (--seed ile tekrarlanabilir)
-  --delay-at 200 --delay-sec 40 : 200. olaydan önce akışı 40 sn durdur
+Missing and late data (see feed_checks.py):
+  - Broken or missing events are skipped or accepted with a warning; the model uses only the last accepted state.
+  - If no new event arrives for --stale-after seconds (real time), "stale": true is written to the state file and a warning is printed.
+  - If there is no pregame line, this is reported clearly.
+  Producing missing/late data for tests:
+  --drop-rate 0.3          : drop 30% of events at random (repeatable with --seed)
+  --delay-at 200 --delay-sec 40 : stop the feed for 40 s before event 200
 """
 import argparse, json, os, queue, random, threading, time
 import pandas as pd
@@ -39,7 +39,7 @@ ap.add_argument('--sim-seed', type=int, default=0)
 ap.add_argument('--repo', default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 a = ap.parse_args()
 if not a.list and not a.model:
-    ap.error('--model gerekli (model dosyası, örnek: models/model_coefficients.json)')
+    ap.error('--model is required (model file, for example models/model_coefficients.json)')
 
 if a.sim:
     # synthetic game: same event columns as pbp_clean, so the rest of the script is unchanged
@@ -51,19 +51,19 @@ if a.sim:
     info, ev = gs.simulate_game(inp, year, home, away, seed=a.sim_seed)
     a.game = info['game_id']
     g = pd.Series(dict(home_abbrev=home, away_abbrev=away, spread_home=info['spread_home'],
-                       game_date=f'üretilmiş maç ({year - 1}-{str(year)[2:]} güçleri, tohum {a.sim_seed})',
+                       game_date=f'generated game ({year - 1}-{str(year)[2:]} strengths, seed {a.sim_seed})',
                        home_final=info['home_final'], away_final=info['away_final'], home_win_final=info['home_win_final']))
 else:
     if not a.data:
-        ap.error('--data gerekli (ya da --sim)')
+        ap.error('--data is required (or --sim)')
     games = pd.read_csv(os.path.join(a.data, 'games.csv')).set_index('game_id')
     if a.list:
         print(games[(games.file_year >= 2023) & games.is_valid & games.has_ot].head(10)[['game_date', 'home_abbrev', 'away_abbrev', 'home_final', 'away_final']])
         raise SystemExit
     if a.game is None:
-        ap.error('--game gerekli: maç numarası (örnek numaralar için --list)')
+        ap.error('--game is required: the game number (see --list for examples)')
     if a.game not in games.index:
-        ap.error(f'--game {a.game}: bu numarada maç yok ({os.path.join(a.data, "games.csv")}); örnek numaralar için --list')
+        ap.error(f'--game {a.game}: no game with this number ({os.path.join(a.data, "games.csv")}); see --list for examples')
     g = games.loc[a.game]
     year = int(g.file_year)
     ev = pd.read_parquet(os.path.join(a.data, 'pbp_clean', f'pbp_clean_{year}.parquet'))
@@ -81,20 +81,20 @@ def producer():
             time.sleep(max(r.game_seconds_elapsed - prev_t, 0) / a.speed)
         prev_t = max(prev_t, r.game_seconds_elapsed)
         if i == a.delay_at:
-            time.sleep(a.delay_sec)  # test: gecikme
+            time.sleep(a.delay_sec)  # test: delay
         if a.drop_rate > 0 and i < len(ev) - 1 and rng.random() < a.drop_rate:
-            continue  # test: eksik olay (son olay hiç düşürülmez)
+            continue  # test: missing event (the last event is never dropped)
         q.put(r)
     q.put(DONE)
 
 
 threading.Thread(target=producer, daemon=True).start()
-print(f"{g.away_abbrev} @ {g.home_abbrev}  {g.game_date}  spread(ev sahibi)={spread:+.1f}  hız={a.speed}x")
-print('Not: gösterilen değerler olasılıktır, kesin sonuç değildir.')
+print(f"{g.away_abbrev} @ {g.home_abbrev}  {g.game_date}  spread(home)={spread:+.1f}  speed={a.speed}x")
+print('Note: the values shown are probabilities, not certain results.')
 if spread_warning:
-    print('UYARI:', spread_warning)
+    print('WARNING:', spread_warning)
 if a.sim:
-    print('Bu maç üretildi, gerçek bir maç değil; olay metinleri genel ifadelerdir.')
+    print('This game was generated, it is not a real game; the event texts are generic.')
 
 fs = FeedState()
 history, recent_warnings = [], []
@@ -118,8 +118,8 @@ while True:
         age = data_age(last_wall, time.monotonic())
         if is_stale(age, a.stale_after):
             if not stale_reported:
-                msg = f'{age:.0f} sn\'dir yeni veri gelmedi: gösterilen olasılık güncel olmayabilir.'
-                print('UYARI:', msg); recent_warnings.append(msg); stale_reported = True
+                msg = f'No new data for {age:.0f} s: the probability shown may be out of date.'
+                print('WARNING:', msg); recent_warnings.append(msg); stale_reported = True
             if state is not None:
                 write_state(True, age)
         continue
@@ -127,11 +127,11 @@ while True:
         break
     last_wall = time.monotonic()
     if stale_reported:
-        print('Veri akışı yeniden başladı.'); stale_reported = False
+        print('Data feed resumed.'); stale_reported = False
     ok, warns = check_event(fs, r.home_score, r.away_score, r.period_number, r.game_seconds_elapsed,
                             r.start_game_seconds_remaining, seq=r.game_play_number)
     for w in warns:
-        print('UYARI:', w); recent_warnings.append(w)
+        print('WARNING:', w); recent_warnings.append(w)
     if not ok:
         continue
     p = predict(model, fs.home - fs.away, fs.secs_left, fs.period > 4, spread)
@@ -140,13 +140,13 @@ while True:
     history.append(state)
     write_state(False, 0.0)
     print(f"P{state['period']} {state['clock']:>5}  {g.away_abbrev} {state['away']:3d} - {state['home']:3d} {g.home_abbrev}  "
-          f"P({g.home_abbrev} kazanır)={p:5.1%}  {state['event']}")
-result = f"{'üretilen sonuç' if a.sim else 'gerçek'}: {'ev sahibi kazandı' if g.home_win_final else 'deplasman kazandı'}"
+          f"P({g.home_abbrev} wins)={p:5.1%}  {state['event']}")
+result = f"{'generated result' if a.sim else 'actual'}: {'home team won' if g.home_win_final else 'away team won'}"
 if history:
     # the last probability is the model's value at the last event, not the result
-    print(f"Bitti. Son skor {g.away_abbrev} {g.away_final} - {g.home_final} {g.home_abbrev}; modelin son olasılığı "
-          f"P({g.home_abbrev} kazanır)={history[-1]['p_home_win']:.1%}; {result}")
+    print(f"Done. Final score {g.away_abbrev} {g.away_final} - {g.home_final} {g.home_abbrev}; the model's last probability "
+          f"P({g.home_abbrev} wins)={history[-1]['p_home_win']:.1%}; {result}")
 else:
-    print(f"Bitti. Kabul edilen olay yok: olasılık hesaplanamadı. Kayıtlı skor {g.away_abbrev} {g.away_final} - "
+    print(f"Done. No accepted events: the probability could not be computed. Recorded score {g.away_abbrev} {g.away_final} - "
           f"{g.home_final} {g.home_abbrev}; {result}")
-print(f"Kabul edilen olay: {fs.n_accepted}, atlanan: {fs.n_rejected}, uyarı: {fs.n_warnings}")
+print(f"Accepted events: {fs.n_accepted}, skipped: {fs.n_rejected}, warnings: {fs.n_warnings}")

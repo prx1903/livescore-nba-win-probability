@@ -1,12 +1,12 @@
-"""Baseline modelin tek yerde tanımlı tahmin fonksiyonu (eğitimle aynı özellikler)."""
+"""The prediction function of the baseline model, defined in one place (same features as in training)."""
 import json, math
 
 def load_model(path):
     return json.load(open(path, encoding='utf-8'))
 
 def features(margin, secs_left, is_ot, spread):
-    """margin = ev sahibi - deplasman; secs_left = normal sürede kalan sn, uzatmada o uzatmada kalan sn;
-    spread > 0: ev sahibi favori."""
+    """margin = home - away; secs_left = seconds left in regulation, in overtime seconds left in that overtime;
+    spread > 0: home team favoured."""
     secs_left = max(float(secs_left), 0.0)      # an event after the horn can carry a clock slightly below zero
     return {
         'm_over_sqrt_tl': margin / math.sqrt(secs_left + 1.0),
@@ -17,8 +17,8 @@ def features(margin, secs_left, is_ot, spread):
     }
 
 def predict(model, margin, secs_left, is_ot, spread):
-    """Ev sahibinin kazanma olasiligi. Model turu 'kind' alanindan okunur;
-    alan yoksa eski katsayi modeli varsayilir (davranis degismedi)."""
+    """Home win probability. The model type is read from the 'kind' field;
+    without that field the old coefficient model is assumed (behaviour unchanged)."""
     if spread is None or (isinstance(spread, float) and math.isnan(spread)):
         raise ValueError('spread is missing: use feed_checks.spread_or_default(spread)[0] '
                          '(it returns 0, teams treated as even, and a warning text)')
@@ -34,14 +34,14 @@ def predict(model, margin, secs_left, is_ot, spread):
 
 
 # ---------------------------------------------------------------------------
-# 28 Ekim 2026: tek predict arayuzu. Yukaridaki load_model/features/predict
-# imzalari ve davranisi degismedi; asagisi yeni model turlerini ekler.
-# Model dosyasi turu 'kind' alanindan okunur:
-#   'logistic_coeffs'  -> yukaridaki katsayi sozlugu (varsayilan, eski dosyalar)
-#   'sklearn'          -> joblib ile kaydedilmis sklearn modeli + ozellik tarifi
-#   'ensemble'         -> uye modellerin olasilik ortalamasi
-# sklearn/joblib yalnizca gerektiginde ice aktarilir: eski JSON modeli saf
-# standart kutuphaneyle calismaya devam eder.
+# One predict interface. The signatures and behaviour of load_model/features/predict
+# above are unchanged; the part below adds new model types.
+# The model file type is read from the 'kind' field:
+#   'logistic_coeffs'  -> the coefficient dictionary above (default, older files)
+#   'sklearn'          -> an sklearn model saved with joblib + a feature recipe
+#   'ensemble'         -> the average probability of the member models
+# sklearn/joblib are imported only when needed: the old JSON model keeps
+# working with the standard library alone.
 # ---------------------------------------------------------------------------
 import os
 
@@ -51,7 +51,7 @@ def _kind(model):
     return 'logistic_coeffs'
 
 def load(path):
-    """Model dosyasini turune gore yukler. JSON ise katsayi modeli, .joblib ise sklearn."""
+    """Loads a model file by its type: JSON is the coefficient model, .joblib is sklearn."""
     if str(path).endswith('.joblib'):
         import joblib
         m = joblib.load(path)
@@ -70,9 +70,9 @@ def _design(model, margin, secs_left, is_ot, spread):
     return [[f[c] for c in model['input_features']]]
 
 def predict_state(model, state):
-    """state: {'margin','secs_left','is_ot','spread'}. Tum model turlerinde ayni cagri."""
+    """state: {'margin','secs_left','is_ot','spread'}. The same call for every model type."""
     return predict(model, state['margin'], state['secs_left'], state['is_ot'], state['spread'])
 
 def predict_many(model, states):
-    """Birden cok durum icin olasilik listesi. Bos liste icin bos liste doner."""
+    """List of probabilities for several states. An empty list gives an empty list."""
     return [predict_state(model, s) for s in states]

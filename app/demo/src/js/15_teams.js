@@ -1,4 +1,4 @@
-/* ---------- takım renkleri ----------
+/* ---------- team colours ----------
    TEAMCOL.cand: colour candidates of every team for the light and the dark theme; TEAMCOL.over['home|away']: which
    candidates to use when the first colours of two teams are too close. Taken from the earlier prototype (v4).
    Every game gets its two colours as CSS variables (--home, --away) on its own element. */

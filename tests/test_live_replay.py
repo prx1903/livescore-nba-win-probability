@@ -36,7 +36,7 @@ def test_generated_game_runs_to_the_end():
     with tempfile.TemporaryDirectory() as d:
         r = replay('--model', MODEL, '--sim', '--home', 'BOS', '--away', 'LAL', '--season', '2025', '--sim-seed', '7',
                    '--speed', '0', '--out', os.path.join(d, 'state.json'), cwd=d)
-        assert r.returncode == 0 and 'Bitti.' in r.stdout and 'atlanan: 0' in r.stdout, r.stderr[-500:]
+        assert r.returncode == 0 and 'Done.' in r.stdout and 'skipped: 0' in r.stdout, r.stderr[-500:]
 
 
 def test_feed_without_any_valid_event_does_not_crash():
@@ -51,7 +51,7 @@ def test_feed_without_any_valid_event_does_not_crash():
                            home_score=float('nan'), away_score=float('nan')) for i in range(3)]
                      ).to_parquet(os.path.join(d, 'pbp_clean', 'pbp_clean_2026.parquet'), index=False)
         r = replay('--data', d, '--model', MODEL, '--game', '1', '--speed', '0', '--out', os.path.join(d, 's.json'), cwd=d)
-        assert r.returncode == 0 and 'Kabul edilen olay yok' in r.stdout and 'atlanan: 3' in r.stdout, r.stderr[-800:]
+        assert r.returncode == 0 and 'No accepted events' in r.stdout and 'skipped: 3' in r.stdout, r.stderr[-800:]
 
 
 if __name__ == '__main__':

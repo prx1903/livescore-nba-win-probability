@@ -12,8 +12,8 @@ ROOT = _js.ROOT
 SRC = _js.page_source()
 DAY = json.load(open(os.path.join(ROOT, 'app', 'demo', 'day_data.json'), encoding='utf-8'))
 REPORT = open(os.path.join(ROOT, 'results', 'baseline_report.txt'), encoding='utf-8').read()
-tr = lambda x, d: f'{x:.{d}f}'.replace('.', ',')                 # 0.1519 -> '0,1519'
-tr_int = lambda n: f'{n:,}'.replace(',', '.')                      # 254328 -> '254.328'
+en = lambda x, d: f'{x:.{d}f}'                                   # 0.1519 -> '0.1519'
+en_int = lambda n: f'{n:,}'                                        # 254328 -> '254,328'
 
 
 def report_numbers():
@@ -77,8 +77,12 @@ def test_accuracy_numbers_match_result_files():
     assert (o['m'], o['ll'], o['n'], o['s']) == (round(w['brier_new'], 4), round(w['ll_new'], 4), w['n'], br_spread)
     assert o['logit'] == {'m': br, 'll': ll} and o['diff'] == [round(x, 4) for x in w['diff_new_delivered']]
     # the tiles and notes are written by the page from ACC; no accuracy number may be typed into the sources
-    for typed in (tr(o['m'], 4), tr(br, 4), tr(ll, 4), tr_int(o['n']), tr_int(o['games'])):
-        assert typed not in SRC, typed
+    # (the sources, not the built page: the built page carries the numbers in its generated ACC constant)
+    src_dir = os.path.join(ROOT, 'app', 'demo', 'src')
+    sources = ''.join(open(os.path.join(d, f), encoding='utf-8').read() for d, _, fs in os.walk(src_dir)
+                      for f in fs if f.endswith(('.html', '.js', '.css')))
+    for typed in (en(o['m'], 4), en(br, 4), en(ll, 4), en_int(o['n']), en_int(o['games'])):
+        assert typed not in sources, typed
 
 
 def test_probability_text_is_never_certain_before_the_end():
@@ -86,10 +90,10 @@ def test_probability_text_is_never_certain_before_the_end():
         return 'skip: Node is not installed'
     code = '\n'.join(_js.js_const(SRC, k) for k in ('pct', 'pcr', 'pcs', 'pcsA')) + '\nconsole.log(JSON.stringify(INPUT.map(([p,f])=>[pcs(p,f),pcsA(p,f)])));'
     out = _js.run_node(code, [[1, False], [0.996, False], [0.994, False], [0.004, False], [0, False], [0.5, False], [1, True], [0, True]])
-    assert [x[0] for x in out] == ['>%99', '>%99', '%99', '<%1', '<%1', '%50', '%100', '%0'], out
-    assert [x[1] for x in out] == ['<%1', '<%1', '%1', '>%99', '>%99', '%50', '%0', '%100'], out      # the two teams add up to 100
+    assert [x[0] for x in out] == ['>99%', '>99%', '99%', '<1%', '<1%', '50%', '100%', '0%'], out
+    assert [x[1] for x in out] == ['<1%', '<1%', '1%', '>99%', '>99%', '50%', '0%', '100%'], out      # the two teams add up to 100
     # every probability of the match screen goes through pcs
-    for old in ("'%'+(ph>=50?ph:100-ph)", '%${100-ph}</span>', '%${ph}</span>'):
+    for old in ("(ph>=50?ph:100-ph)+'%'", '${100-ph}%</span>', '${ph}%</span>', "'%'+(ph>=50?ph:100-ph)", '%${100-ph}</span>', '%${ph}</span>'):
         assert old not in SRC, old
 
 
@@ -112,7 +116,7 @@ def test_score_range_panel_adds_up():
 
 def test_always_fifty_tile_is_one_quarter():
     # a forecast of 50% for both teams has a Brier score of exactly 0.25, whatever the results are
-    assert tiles()['Hep %50 deseydik Brier'] == '0,2500'
+    assert tiles()['Brier if we always said 50%'] == '0.2500'
 
 
 def test_season_type_table_matches_report():

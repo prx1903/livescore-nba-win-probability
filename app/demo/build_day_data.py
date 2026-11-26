@@ -121,11 +121,11 @@ rows = [[int(e.game_seconds_elapsed), round(predict(e, info['mu_m'], info['mu_t'
 sshots = [[k, float(e.shot_x), float(e.shot_y), int(e.team_id == 1), int(bool(e.scoring_play)),
            (3 if '3-pt' in e.type_text else 2) if e.scoring_play else 0]
           for k, e in enumerate(sev.itertuples()) if pd.notna(e.shot_x)]
-# synNote is shown in the (Turkish) interface
+# synNote is shown in the interface
 out.append({'id': int(info['game_id']), 'home': home, 'away': away, 'tip': 7200 + SIM_TIP_MIN * 60, 'dur': rows[-1][0],
             'sp': round(sp, 1), 'pre': round(predict(None, info['mu_m'], info['mu_t']), 3), 'np': int(info['n_periods']),
             'ot': int(info['has_ot']), 'syn': 1, 'seed': SIM_SEED, 'sh': sshots,
-            'synNote': f"{SIM_SEASON - 1}-{str(SIM_SEASON)[2:]} takım güçlerinden üretildi (tohum {SIM_SEED})", 'ev': rows})
+            'synNote': f"generated from {SIM_SEASON - 1}-{str(SIM_SEASON)[2:]} team strengths (seed {SIM_SEED})", 'ev': rows})
 print('generated game', away, '@', home, '| expected margin', round(info['mu_m'], 1), '| line', round(sp, 1),
       '| result', info['away_final'], '-', info['home_final'], '| overtime' if info['has_ot'] else '')
 

@@ -1,4 +1,4 @@
-/* ---------- skor dağılımı modeli ----------
+/* ---------- score-distribution model ----------
    The score-distribution model (src/v2) for one game state, the same calculation as src/v2/refmodel.py
    (tests/test_model_parity.py compares the two on random states). MODEL is written by build_page.py from
    results/v2/sim_params.json.

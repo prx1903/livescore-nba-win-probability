@@ -1,21 +1,21 @@
 """
-Canlı veri akışı kontrolleri: eksik, bozuk veya geciken veriyi yakalar.
+Live data feed checks: catch missing, broken or late data.
 
-Model yalnızca kabul edilen son duruma (skor, periyot, kalan süre) göre olasılık hesaplar.
-Bir olay reddedilirse ya da şüpheliyse, neden olduğu sade bir uyarı metniyle döner;
-arayüz bu metni kullanıcıya gösterir.
+The model computes the probability only from the last accepted state (score, period, time left).
+If an event is rejected or suspicious, the reason comes back as a plain warning text;
+the interface shows this text to the user.
 
-Kurallar:
-  - Skor, periyot, süre alanlarından biri boşsa olay atlanır.
-  - Olay sıra numarası (seq) verilirse: önceki numaradan küçük ya da eşitse olay tekrar/sıra dışı sayılıp atlanır;
-    araya boşluk girerse olay kabul edilir ve kaç olayın eksik olduğu bildirilir.
-  - Oyun saati geri giderse olay atlanır (sıra dışı ya da bozuk olay).
-  - Skor gerilerse önceki skor korunur ve uyarı verilir (veri hattındaki "çalışan maksimum" kuralıyla aynı).
-    Not: gerçek bir hakem düzeltmesi de skoru düşürebilir; bu durumda uyarı kullanıcıya gösterilir.
-  - Periyot birden fazla atlarsa ya da iki olay arasında MAX_GAP_GAME_SEC'ten uzun oyun süresi geçerse
-    olay kabul edilir ama "arada olay eksik olabilir" uyarısı verilir.
-  - Gerçek saatle STALE_AFTER_SEC saniyeden uzun süre yeni olay gelmezse veri "bayat" sayılır.
-  - Maç öncesi çizgi (spread) yoksa 0 (denk maç) kullanılır ve bu açıkça bildirilir.
+Rules:
+  - If one of the score, period or clock fields is empty, the event is skipped.
+  - If an event sequence number (seq) is given: a number lower than or equal to the previous one marks the event as a
+    repeat / out of order and it is skipped; if there is a gap, the event is accepted and the number of missing events is reported.
+  - If the game clock goes back, the event is skipped (out of order or broken event).
+  - If the score goes down, the previous score is kept and a warning is given (same as the "running maximum" rule of the data pipeline).
+    Note: a real referee correction can also lower the score; in that case the warning is shown to the user.
+  - If the period jumps by more than one, or more than MAX_GAP_GAME_SEC of game time passes between two events,
+    the event is accepted with an "events may be missing" warning.
+  - If no new event arrives for more than STALE_AFTER_SEC seconds of real time, the data is marked "stale".
+  - If there is no pregame line (spread), 0 (even game) is used and this is reported clearly.
 """
 import math
 from dataclasses import dataclass
@@ -30,8 +30,8 @@ class FeedState:
     home: int = 0
     away: int = 0
     period: int = 1
-    elapsed: float = 0.0          # oyun saatiyle geçen süre (sn), normal süre 0-2880, her uzatma +300
-    secs_left: float = 2880.0     # normal sürede kalan sn; uzatmada o uzatmada kalan sn
+    elapsed: float = 0.0          # game time elapsed (s): regulation 0-2880, each overtime +300
+    secs_left: float = 2880.0     # seconds left in regulation; in overtime, seconds left in that overtime
     n_accepted: int = 0
     n_rejected: int = 0
     n_warnings: int = 0
@@ -43,10 +43,10 @@ def _missing(x):
 
 
 def check_event(state, home, away, period, elapsed, secs_left, seq=None):
-    """Yeni olayı kontrol eder. Dönüş: (kabul_edildi, uyarılar). Kabul edilirse state güncellenir."""
+    """Checks a new event. Returns (accepted, warnings). If accepted, state is updated."""
     if any(_missing(v) for v in (home, away, period, elapsed, secs_left)):
         state.n_rejected += 1
-        return False, ['Olayda eksik alan var, atlandı.']
+        return False, ['Event has a missing field; skipped.']
     home, away, period = int(home), int(away), int(period)
     elapsed, secs_left = float(elapsed), float(secs_left)
     warnings = []
@@ -54,19 +54,19 @@ def check_event(state, home, away, period, elapsed, secs_left, seq=None):
         seq = int(seq)
         if state.last_seq is not None and seq <= state.last_seq:
             state.n_rejected += 1
-            return False, [f'Olay tekrar etti ya da sırası bozuk (sıra {state.last_seq} -> {seq}), atlandı.']
+            return False, [f'Event repeated or out of order (sequence {state.last_seq} -> {seq}); skipped.']
         if state.last_seq is not None and seq > state.last_seq + 1:
-            warnings.append(f'{seq - state.last_seq - 1} olay eksik (sıra {state.last_seq} -> {seq}); skor ve süre son gelen olaydan alındı.')
+            warnings.append(f'{seq - state.last_seq - 1} event(s) missing (sequence {state.last_seq} -> {seq}); score and clock taken from the latest event.')
     if state.n_accepted and elapsed < state.elapsed - 0.5:
         state.n_rejected += 1
-        return False, [f'Oyun saati geri gitti ({state.elapsed:.0f} -> {elapsed:.0f} sn), olay atlandı.']
+        return False, [f'Game clock went back ({state.elapsed:.0f} -> {elapsed:.0f} s); event skipped.']
     if home < state.home or away < state.away:
-        warnings.append(f'Skor geriledi ({state.away}-{state.home} -> {away}-{home}), önceki skor korundu.')
+        warnings.append(f'Score went down ({state.away}-{state.home} -> {away}-{home}); previous score kept.')
         home, away = max(home, state.home), max(away, state.away)
     if period > state.period + 1:
-        warnings.append(f'Periyot {state.period} -> {period} atladı, arada olay eksik olabilir.')
+        warnings.append(f'Period jumped {state.period} -> {period}; events may be missing in between.')
     if state.n_accepted and elapsed - state.elapsed > MAX_GAP_GAME_SEC:
-        warnings.append(f'{elapsed - state.elapsed:.0f} sn oyun süresince olay gelmedi, veri eksik olabilir.')
+        warnings.append(f'No events for {elapsed - state.elapsed:.0f} s of game time; data may be incomplete.')
     state.home, state.away, state.period = home, away, period
     state.elapsed, state.secs_left = elapsed, secs_left
     state.n_accepted += 1
@@ -77,7 +77,7 @@ def check_event(state, home, away, period, elapsed, secs_left, seq=None):
 
 
 def data_age(last_event_wall, now_wall):
-    """Son olaydan bu yana geçen gerçek süre (sn)."""
+    """Real time (s) since the last event."""
     return max(0.0, now_wall - last_event_wall)
 
 
@@ -86,7 +86,7 @@ def is_stale(age_sec, stale_after=STALE_AFTER_SEC):
 
 
 def spread_or_default(spread):
-    """Dönüş: (kullanılacak çizgi, uyarı ya da None)."""
+    """Returns (line to use, warning or None)."""
     if _missing(spread):
-        return 0.0, 'Maç öncesi çizgi (güç farkı) yok: iki takım denk kabul edildi, olasılık yalnızca skordan geliyor.'
+        return 0.0, 'No pregame line (strength gap): the two teams are treated as even; the probability comes from the score only.'
     return float(spread), None

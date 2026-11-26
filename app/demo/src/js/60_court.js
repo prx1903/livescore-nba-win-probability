@@ -1,10 +1,11 @@
-/* ---------- saha: pozisyon akisi ve son 10 sut ----------
-   Konum: x 0-50 ft (yan cizgiden yan cizgiye), y potanin merkezinden ileri ft; hep hucum edilen potaya gore,
-   bu yuzden top el degistirince yeni hucum orta sahadan girer. Topun yolu olaylardan kurulur: sut yerine pas
-   noktalarindan gelir, potaya kavisle gider (yukseklik top buyuklugu ve golgeyle), ribaundda potadan sekip
-   ribaundu alana gider; savunma ribaundu ve top kaybinda orta sahaya doner. Sut ve ribaund yerleri, saatleri
-   ve takimlari veriden; pas noktalari ve sekme yonu yalnizca gorsel (olay sirasindan sabit secilir).
-   Top her karede oyun saatine gore cizilir; sut isareti top potaya vardiginda belirir. */
+/* ---------- court: ball movement and the last 10 shots ----------
+   Position: x 0-50 ft (sideline to sideline), y ft out from the centre of the basket; always relative to the basket
+   being attacked, so when possession changes the new attack enters from half court. The ball path is built from the
+   events: before a shot it comes from passing spots, flies to the basket in an arc (height via ball size and shadow),
+   on a rebound bounces off the rim to the rebounder; on a defensive rebound or turnover it goes back to half court.
+   Shot and rebound locations, times and teams come from the data; passing spots and bounce direction are visual only
+   (picked deterministically from the event order).
+   The ball is drawn every frame from the game clock; a shot marker appears when the ball reaches the basket. */
 const SHOTS_N=10;
 const WP=[[25,26],[9,20],[41,20],[3,4],[47,4],[17,14],[33,14],[16,25],[34,25]];
 const hr=(k,s)=>{const x=Math.sin(k*12.9898+s*78.233)*43758.5453;return x-Math.floor(x)};
@@ -12,7 +13,7 @@ function buildKf(g){
   const S=[], sh={}, se=[];
   (g.sh||[]).forEach(p=>sh[p[0]]=p);
   let pos=null, team=-1, live=false, tfree=0, tprev=-1, prevTot=0, lastEnd=-1e9, gap=0, lastKd=0;
-  /* bolumler sirayla eklenir; bir bolum oncekinden once baslayacaksa ileri kaydirilir (top hic sicramasin) */
+  /* segments are added in order; a segment that would start before the previous one ends is shifted forward (the ball never jumps) */
   const add=(t0,t1,x0,y0,x1,y1,k,tm,peak,hide)=>{
     if(t0<lastEnd){const d=lastEnd-t0;t0+=d;t1+=d}
     const s={t0,t1:Math.max(t1,t0+0.01),x0,y0,x1,y1,k,team:tm,peak:peak||0,hide:!!hide};
@@ -21,7 +22,7 @@ function buildKf(g){
   const nextT=k=>{for(let j=k+1;j<g.ev.length;j++)if(g.ev[j][8]>=1&&g.ev[j][8]<=5)return g.ev[j][0];return 1e9};
   const leave=()=>{if(live&&pos){add(tfree,tfree+0.8,pos.x,pos.y,pos.x,41.5,'x',team,0,1);tfree=lastEnd;gap=0.3}live=false;pos=null};
   const approach=(k,tm,tx,ty,te)=>{
-    if(live&&pos&&team!==tm)leave();                     /* top el degistirdi ama olayi yok */
+    if(live&&pos&&team!==tm)leave();                     /* possession changed without an event */
     let ts,x0,y0;
     if(!live||!pos){ts=Math.max(tfree+gap,te-20);x0=18+14*hr(k,1);y0=41.5}
     else{ts=Math.max(tfree,te-24);x0=pos.x;y0=pos.y}
@@ -36,7 +37,7 @@ function buildKf(g){
   g.ev.forEach((r,k)=>{
     const kd=r[8], tm=r[7], tot=r[2]+r[3], scored=tot>prevTot; prevTot=tot;
     let te=r[0];
-    if(te<=tprev)te=tprev+((kd===2||lastKd===2)?0.9:0.35);   /* ayni saniyedeki olaylar arka arkaya */
+    if(te<=tprev)te=tprev+((kd===2||lastKd===2)?0.9:0.35);   /* events in the same second, one after another */
     tprev=te; if(kd)lastKd=kd;
     if(kd===6){leave();pos={x:25,y:41.75};team=tm;live=tm>=0;tfree=te;gap=0;if(live)add(te,te,25,41.75,25,41.75,'m',tm);return}
     if(kd===7){if(live&&pos)add(Math.max(tfree,te),Math.max(tfree,te)+0.6,pos.x,pos.y,pos.x,pos.y,'x',team,0,1);
@@ -91,13 +92,13 @@ function ballAt(S,tau){
   return {x:s.x0+(s.x1-s.x0)*e,y:s.y0+(s.y1-s.y0)*e,h:0,team:s.team,o:s.k==='x'?1-u:1};
 }
 const teamCol=t=>t===1?'var(--home)':t===0?'var(--away)':'var(--muted)';
-/* sut 3'luk mu: isabetlide kaynaktaki sayi, kacanda yer (23,75 ft yay, kosede 22 ft) */
+/* is the shot a three: for made shots the points in the source, for misses the location (23.75 ft arc, 22 ft in the corner) */
 const isThree=p=>{const d=Math.hypot(p[1]-25,p[2]);return p[4]?p[5]===3:(d>=23.6||(Math.abs(p[1]-25)>=21.9&&p[2]<=8.95))};
 function shotFx(s,phase){
   const L=el('shotFx'), col=teamCol(s.team);
   if(phase==='start'){
     const mx=(s.x0+s.x1)/2, my=(s.y0+s.y1)/2-3.2*s.peak;
-    const lab=s.ft?'serbest atış':(isThree(s.sh)?'şut · 3\'lük':'şut · 2\'lik');
+    const lab=s.ft?'free throw':(isThree(s.sh)?'shot · 3PT':'shot · 2PT');
     const ly=s.y0+3.7>41.5?s.y0-2.8:s.y0+3.7;
     L.innerHTML=`<path class="fx-arc" d="M${s.x0} ${s.y0} Q${mx.toFixed(2)} ${my.toFixed(2)} ${s.x1} ${s.y1}" stroke="${col}"/>`
       +`<circle class="fx-burst" cx="${s.x0}" cy="${s.y0}" r="1.3" stroke="${col}"/>`
@@ -105,11 +106,11 @@ function shotFx(s,phase){
   }else{
     const made=s.ft?s.made:s.sh[4]===1;
     L.insertAdjacentHTML('beforeend',`<circle class="fx-rim" cx="25" cy="0" r="1.2" stroke="${made?col:'var(--muted)'}"/>`
-      +(s.ft?`<text class="fx-lab" x="25" y="-2.3" text-anchor="middle">${made?'+1':'kaçtı'}</text>`:''));
+      +(s.ft?`<text class="fx-lab" x="25" y="-2.3" text-anchor="middle">${made?'+1':'miss'}</text>`:''));
   }
   clearTimeout(L._t); L._t=setTimeout(()=>{L.textContent=''},1600);
 }
-/* bu karede (onceki kareden bu yana) baslayan / biten ucuslar; hizli oynatmada atlanan ucus da yakalanir */
+/* flights that start / end in this frame (since the previous frame); a flight skipped at high speed is caught too */
 function fxCheck(g,tau){
   const lt=g._lastTau; g._lastTau=tau;
   if(lt===undefined||tau<=lt||tau-lt>30||!g._fl)return;
@@ -144,10 +145,10 @@ function animCourt(){
 let courtSig='';
 function drawCourt(g,st){
   const cap=el('courtCap'), G0=el('shots');
-  if(!g.sh){if(courtSig!=='none'+sel){courtSig='none'+sel;G0.textContent='';cap.textContent='Bu maçta şut konumu yok.'}return}
+  if(!g.sh){if(courtSig!=='none'+sel){courtSig='none'+sel;G0.textContent='';cap.textContent='No shot locations for this game.'}return}
   if(!g._kf)buildKf(g);
   const tau=st.s==='final'?1e9:st.s==='pre'?-1:T-g.tip;
-  let lo=0,hi=g._se.length;                                /* potaya varmis sut sayisi */
+  let lo=0,hi=g._se.length;                                /* number of shots that have reached the basket */
   while(lo<hi){const m=(lo+hi)>>1; if(g._se[m][0]<=tau)lo=m+1; else hi=m}
   const sig=sel+':'+lo;
   animCourt();
@@ -159,18 +160,18 @@ function drawCourt(g,st){
     const newest=i===vis.length-1, op=(0.35+0.65*(i+1)/vis.length).toFixed(2);
     const col=teamCol(p[3]), e=g.ev[p[0]];
     const x=p[1], y=Math.min(p[2],41);
-    const tip=`${perName(e[4])} ${e[5]} · ${p[3]?g.home:g.away} · ${p[4]?p[5]+' sayı':'kaçtı'}`;
+    const tip=`${perName(e[4])} ${e[5]} · ${p[3]?g.home:g.away} · ${p[4]?p[5]+' pts':'missed'}`;
     if(newest)s+=`<circle class="pulse" cx="${x}" cy="${y}" r="1.2" stroke="${col}"/>`;
     s+=p[4]?`<circle class="s-made" cx="${x}" cy="${y}" r="${newest?1.35:1.1}" fill="${col}" opacity="${op}"/>`
            :`<circle class="s-miss" cx="${x}" cy="${y}" r="${newest?1.15:0.95}" stroke="${col}" opacity="${op}"/>`;
-    if(newest)s+=`<text class="lastlab" x="${x}" y="${y-2.1<-4.3?y+3.4:y-2.1}" text-anchor="middle">${p[4]?'+'+p[5]:'kaçtı'}</text>`;
+    if(newest)s+=`<text class="lastlab" x="${x}" y="${y-2.1<-4.3?y+3.4:y-2.1}" text-anchor="middle">${p[4]?'+'+p[5]:'miss'}</text>`;
     s+=`<circle class="hit" cx="${x}" cy="${y}" r="2.2"><title>${tip}</title></circle>`;
   });
   G0.innerHTML=s;
   cap.innerHTML=(lo
-    ?`Son ${vis.length} şut. <span class="sw" style="background:var(--away)"></span>${g.away} `
-     +`<span class="sw" style="background:var(--home)"></span>${g.home} · dolu: isabet, `
-     +`<span class="sw o"></span>boş: kaçan. Serbest atışlar işaretlenmez.`
-    :'Henüz şut yok.')
-    +(g.syn?' Bu maçta şut yerleri de üretildi (eğitim sezonu 2022\'nin şut dağılımından).':' Top şut ve ribaund yerleri arasında akar; pas noktaları yalnızca görsel.');
+    ?`Last ${vis.length} shots. <span class="sw" style="background:var(--away)"></span>${g.away} `
+     +`<span class="sw" style="background:var(--home)"></span>${g.home} · filled: made, `
+     +`<span class="sw o"></span>open: missed. Free throws are not marked.`
+    :'No shots yet.')
+    +(g.syn?' Shot locations in this game were generated too (from the shot distribution of the 2022 training season).':' The ball moves between shot and rebound locations; passing spots are visual only.');
 }

@@ -1,6 +1,7 @@
 # Demo page
 
-`docs/index.html` is one self-contained page (the interface is in Turkish). It is built from `app/demo/src`
+`docs/index.html` is one self-contained page (the interface is in English; the two fonts are embedded, so it
+looks the same without internet). It is built from `app/demo/src`
 by `build_page.py`; edit the sources, not the page. It replays the NBA night of
 18 December 2025: 12 real games and one generated game, all on one day clock.
 
@@ -23,7 +24,7 @@ by `build_page.py`; edit the sources, not the page. It replays the NBA night of
 - **Half court:** the ball moves frame by frame with the game clock (entry from half court, pass points, arcing shot,
   rebound, free throw, turnover). Shot and rebound locations, times and teams come from the data; pass points and
   rebound directions are only visual. The last 10 shots are marked (team colour, filled = made). At release a ring,
-  a dashed arc to the rim and a label ("2'lik / 3'lük", free throw) appear; at the rim a ring shows made or missed.
+  a dashed arc to the rim and a label ("shot · 2PT / 3PT", free throw) appear; at the rim a ring shows made or missed.
 - **Data feed:** every event of every game passes the checks of `src/feed_checks.py` (same rules and warning texts;
   `tests/test_feed_parity.py` compares the JavaScript port with the Python checks on 16,000 random events). The badge on the game screen, the row in
   the list and the data panel show the state: normal, warning (a warning in the last 120 game seconds) or stale (no
@@ -31,7 +32,7 @@ by `build_page.py`; edit the sources, not the page. It replays the NBA night of
   the selected game: "missing events" drops about 30% of its events (fixed seed, the last event always arrives),
   "40 s delay" stops its feed for 40 s in the middle of the game. That game's score, probability, curve, court and last
   events then come only from the events that arrived. The real data of this day gives no warning.
-- **Home advantage** (in "Maç öncesi beklenti"): the model takes the expected margin from the pre-game line
+- **Home advantage** (in "Pregame expectation"): the model takes the expected margin from the pre-game line
   (expected margin = a + b x line), and the line already contains the home advantage. The panel splits the expected
   margin into a home part (b x H) and a team-strength part; H is the league-wide home edge learned by the team ratings
   (`src/v2/ratings.py`, value before the game). This split is an estimate and the panel says so. The season chart shows
@@ -46,12 +47,12 @@ by `build_page.py`; edit the sources, not the page. It replays the NBA night of
   so the win probability, the overtime probability, the expected score and the score ranges agree with each other.
   `build_day_data.py` computes it for every event with `src/v2/refmodel.py`; the page has the same calculation in
   JavaScript (`ScoreModel`) and `tests/test_model_parity.py` compares the two. The logistic model
-  (`models/model_coefficients.json`, the delivered model of the report) is shown in the Model view as the comparison.
-- **Probability text:** before the end of a game a value that rounds to 100 is written ">%99" (and "<%1");
-  only a finished game shows %100.
-- **Score ranges ("Skor dağılımı"):** probability that the margin at the end of regulation (or of the overtime being
+  (`models/model_coefficients.json`, the model of the course report) is shown in the Model view as the comparison.
+- **Probability text:** before the end of a game a value that rounds to 100 is written ">99%" (and "<1%");
+  only a finished game shows 100%.
+- **Score ranges ("Score distribution"):** probability that the margin at the end of regulation (or of the overtime being
   played) falls in seven ranges, with the overtime probability and the expected final score.
-- **Why this probability ("Şu an neden"):** the pieces of the expected final margin (current margin, team strength,
+- **Why this probability ("Why this probability now?"):** the pieces of the expected final margin (current margin, team strength,
   home advantage, lead shrink) and its typical error.
 - **Strength scale and team colours:** the pre-game line on an axis; every game is drawn in the colours of its two
   teams (colour table from the earlier prototype, no logos).

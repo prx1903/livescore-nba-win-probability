@@ -1,12 +1,9 @@
 <!doctype html>
-<html lang="tr" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NBA canlı kazanma olasılığı — demo</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>NBA - Livescore</title>
 <style>
 /*@style*/
 </style>
@@ -14,16 +11,16 @@
 <body>
 
 <header class="top">
-  <div class="brand"><b>NBA canlı olasılık</b></div>
+  <div class="brand"><b>NBA - Livescore</b></div>
   <nav class="nav">
-    <button id="navM" aria-current="page">Maçlar</button>
+    <button id="navM" aria-current="page">Games</button>
     <button id="navD">Model</button>
   </nav>
   <div class="right transport">
-    <button class="playbtn" id="play" title="Oynat / duraklat">▶</button>
-    <input type="range" id="scrub" aria-label="Gün içinde ilerle">
+    <button class="playbtn" id="play" title="Play / pause">▶</button>
+    <input type="range" id="scrub" aria-label="Move through the day">
     <span id="clock" class="num"></span>
-    <label class="spd">hız
+    <label class="spd">speed
       <select id="speed">
         <option value="1">1×</option>
         <option value="5">5×</option>
@@ -33,27 +30,27 @@
         <option value="60">60×</option>
       </select>
     </label>
-    <button class="iconbtn" id="theme" title="Açık / koyu">◐</button>
+    <button class="iconbtn" id="theme" title="Light / dark">◐</button>
   </div>
 </header>
 
-<!-- ============ MAÇLAR ============ -->
+<!-- ============ GAMES ============ -->
 <div class="app" id="viewMatches">
-  <!-- sol: maç listesi -->
+  <!-- left: game list -->
   <div class="rail">
     <div class="panel">
-      <div class="lhead"><span class="d">18 Aralık 2025</span><span class="n" id="cnt"></span></div>
+      <div class="lhead"><span class="d">December 18, 2025</span><span class="n" id="cnt"></span></div>
       <div class="filters" id="filters">
-        <button data-f="all" aria-pressed="true">Tümü</button>
-        <button data-f="live" aria-pressed="false">Canlı</button>
-        <button data-f="final" aria-pressed="false">Bitti</button>
-        <button data-f="pre" aria-pressed="false">Başlamadı</button>
+        <button data-f="all" aria-pressed="true">All</button>
+        <button data-f="live" aria-pressed="false">Live</button>
+        <button data-f="final" aria-pressed="false">Final</button>
+        <button data-f="pre" aria-pressed="false">Upcoming</button>
       </div>
       <div id="list"></div>
     </div>
   </div>
 
-  <!-- orta: maç -->
+  <!-- centre: game -->
   <div>
     <div class="panel">
       <div class="hero">
@@ -66,49 +63,49 @@
         </div>
       </div>
       <div class="chart">
-        <h3>Olasılığın maç içindeki seyri</h3>
+        <h3>Win probability through the game</h3>
         <p class="cap" id="curveCap"></p>
         <div id="curveWrap"></div>
       </div>
     </div>
 
     <div class="panel sec">
-      <button><span class="t">Maçın akışı</span><span class="d">periyot skorları, deplasman – ev sahibi</span></button>
+      <button><span class="t">Game flow</span><span class="d">quarter scores, away – home</span></button>
       <div class="body"><div class="pergrid" id="per"></div></div>
     </div>
 
     <div class="panel sec">
-      <button><span class="t">Skor dağılımı</span><span class="d">fark hangi aralıkta biter</span></button>
+      <button><span class="t">Score distribution</span><span class="d">where the final margin is likely to land</span></button>
       <div class="body"><div id="dist"></div></div>
     </div>
 
     <div class="panel sec">
-      <button><span class="t">Şu an neden bu olasılık?</span><span class="d">olasılığın parçaları</span></button>
+      <button><span class="t">Why this probability now?</span><span class="d">the parts of the probability</span></button>
       <div class="body"><div id="why"></div></div>
     </div>
 
     <div class="panel sec">
-      <button><span class="t">Maç öncesi beklenti</span><span class="d">güç farkı ve ev sahibi avantajı</span></button>
+      <button><span class="t">Pregame expectation</span><span class="d">strength gap and home advantage</span></button>
       <div class="body">
         <dl class="kv" id="pre"></dl>
-        <h3 style="margin:18px 0 0;font-size:15px">Ev sahibi avantajı</h3>
+        <h3 style="margin:18px 0 0;font-size:15px">Home advantage</h3>
         <dl class="kv" id="homeSplit" style="padding-top:6px"></dl>
         <p class="note" id="homeTxt"></p>
         <div class="chartbox" id="homeChart" style="margin-top:12px;--cw:640px"></div>
         <p class="note" id="homePO"></p>
-        <h3 style="margin:18px 0 0;font-size:15px">Güç skalası</h3>
+        <h3 style="margin:18px 0 0;font-size:15px">Strength scale</h3>
         <div class="chartbox" id="scale" style="margin-top:8px;--cw:640px"></div>
         <p class="note" id="scaleTxt"></p>
       </div>
     </div>
   </div>
 
-  <!-- sağ: yardımcı paneller -->
+  <!-- right: side panels -->
   <div class="rail-r">
-    <div class="panel"><h3>Günün durumu</h3><div class="sum" id="sum"></div></div>
-    <div class="panel"><h3>Son olaylar</h3>
+    <div class="panel"><h3>Today</h3><div class="sum" id="sum"></div></div>
+    <div class="panel"><h3>Latest plays</h3>
       <div class="courtwrap">
-        <svg id="court" class="court" viewBox="-0.5 -5.75 51 48.25" role="img" aria-label="Pozisyon akışı ve son şutların sahadaki yerleri">
+        <svg id="court" class="court" viewBox="-0.5 -5.75 51 48.25" role="img" aria-label="Ball movement and where the latest shots were taken">
           <g class="clines">
             <rect class="cfloor" x="0" y="-5.25" width="50" height="47"/>
             <rect x="17" y="-5.25" width="16" height="19"/>
@@ -129,95 +126,95 @@
         <p class="courtcap" id="courtCap"></p>
       </div>
       <ul class="feedlist" id="feed"></ul></div>
-    <div class="panel"><h3>Veri durumu</h3><div class="datapanel" id="data"></div></div>
+    <div class="panel"><h3>Data status</h3><div class="datapanel" id="data"></div></div>
   </div>
 </div>
 
 <!-- ============ MODEL ============ -->
 <div class="model hidden" id="viewModel">
-  <h1>Model ne kadar güvenilir?</h1>
-  <p class="lead">Buradaki sayılar modelin hiç görmediği maçlardan geliyor: modeller 2022'ye kadarki sezonlarla kuruldu,
-     ölçümler 2023-2026 maçlarında yapıldı. Maç ekranında bu sayılar yer almaz; orada yalnızca veri akışında bir sorun
-     olduğunda uyarı rozeti çıkar.</p>
+  <h1>How reliable is the model?</h1>
+  <p class="lead">These numbers come from games the model never saw: the models were built on seasons up to 2022 and
+     measured on 2023–2026 games. The game screen does not show these numbers; there, a warning badge appears only when
+     something goes wrong in the data feed.</p>
   <div class="tiles">
-    <div class="tile"><div class="v" id="tBrier"></div><div class="k">Brier hatası (0 en iyi)</div></div>
-    <div class="tile"><div class="v" id="tLogloss"></div><div class="k">Log kayıp</div></div>
-    <div class="tile"><div class="v" id="tN"></div><div class="k">Test anı</div></div>
-    <div class="tile"><div class="v">0,2500</div><div class="k">Hep %50 deseydik Brier</div></div>
+    <div class="tile"><div class="v" id="tBrier"></div><div class="k">Brier score (0 is best)</div></div>
+    <div class="tile"><div class="v" id="tLogloss"></div><div class="k">Log loss</div></div>
+    <div class="tile"><div class="v" id="tN"></div><div class="k">Test moments</div></div>
+    <div class="tile"><div class="v">0.2500</div><div class="k">Brier if we always said 50%</div></div>
   </div>
   <p class="note" id="modelNote"></p>
 
   <section>
-    <h2>Kalibrasyon</h2>
-    <p>Model %70 dediğinde gerçekten yüzde yetmiş kazanıyor mu sorusunun cevabı.</p>
+    <h2>Calibration</h2>
+    <p>When the model says 70%, does that team really win seven times out of ten?</p>
     <div class="chartbox" id="calChart"></div>
     <p class="note" id="calNote"></p>
   </section>
 
   <section>
-    <h2>Maç ilerledikçe hata</h2>
-    <p>Brier hatası (0 en iyi) maçın hangi bölümünde ölçüldüğüne göre. Karşılaştırma: yalnızca maç öncesi çizgiyi bilen model.</p>
+    <h2>Error as the game goes on</h2>
+    <p>Brier score (0 is best) by the part of the game where it was measured. Comparison: a model that knows only the pregame line.</p>
     <div class="chartbox" id="timeChart"></div>
     <p class="note" id="timeNote"></p>
   </section>
 
   <section>
-    <h2>Maç türüne göre hata</h2>
-    <p>Bu tablo lojistik model içindir. Model tüm maç türleriyle birlikte eğitildi; playoff ve play-in için ayrı ayar yok.</p>
+    <h2>Error by game type</h2>
+    <p>This table is for the logistic model. The model was trained on all game types together; there is no separate setting for playoff or play-in games.</p>
     <table class="t">
-      <thead><tr><th>Tür</th><th>Maç</th><th>An</th><th>Brier</th><th>%95 aralık</th><th>Log kayıp</th></tr></thead>
+      <thead><tr><th>Type</th><th>Games</th><th>Moments</th><th>Brier</th><th>95% interval</th><th>Log loss</th></tr></thead>
       <tbody id="seasonRows"></tbody>
     </table>
     <p class="note" id="seasonNote"></p>
   </section>
 
   <section>
-    <h2>Veri akışı kontrolleri</h2>
-    <p>Gelen her olay bu kurallardan geçer. Model yalnızca kabul edilen son duruma göre olasılık hesaplar.</p>
+    <h2>Data feed checks</h2>
+    <p>Every incoming event passes these rules. The model computes the probability only from the last accepted state.</p>
     <ul class="rules">
-      <li>Skor, periyot veya süre alanı boşsa olay atlanır.</li>
-      <li>Sıra numarası geriye giderse olay tekrar sayılıp atlanır; araya boşluk girerse kaç olayın eksik olduğu bildirilir.</li>
-      <li>Oyun saati geri giderse olay atlanır.</li>
-      <li>Skor gerilerse önceki skor korunur ve uyarı verilir.</li>
-      <li>Periyot birden fazla atlarsa ya da iki olay arasında 120 saniyeden uzun oyun süresi geçerse uyarı verilir.</li>
-      <li>Gerçek saatle 30 saniye yeni olay gelmezse veri bayat sayılır.</li>
-      <li>Maç öncesi çizgi yoksa iki takım denk kabul edilir ve bu bildirilir.</li>
+      <li>If the score, period or clock field is empty, the event is skipped.</li>
+      <li>If the sequence number goes back, the event is treated as a repeat and skipped; if there is a gap, the number of missing events is reported.</li>
+      <li>If the game clock goes back, the event is skipped.</li>
+      <li>If the score goes down, the previous score is kept and a warning is given.</li>
+      <li>If the period jumps by more than one, or more than 120 seconds of game time pass between two events, a warning is given.</li>
+      <li>If no new event arrives for 30 seconds of real time, the data is marked stale.</li>
+      <li>If there is no pregame line, the two teams are treated as even and this is reported.</li>
     </ul>
     <div style="margin-top:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-      <label>Akış testi
+      <label>Feed test
         <select id="feedMode">
-          <option value="normal">normal akış</option>
-          <option value="drop">olayların %30'u eksik</option>
-          <option value="delay">40 saniye gecikme</option>
+          <option value="normal">normal feed</option>
+          <option value="drop">30% of events missing</option>
+          <option value="delay">40-second delay</option>
         </select>
       </label>
-      <span class="note" style="margin:0">Test, maç ekranında seçili maça uygulanır: o maçın rozeti, satırı, skoru ve olasılığı yalnızca ulaşan olaylardan gelir.</span>
+      <span class="note" style="margin:0">The test applies to the game selected on the game screen: that game's badge, row, score and probability come only from the events that arrive.</span>
     </div>
     <div class="fs-st" id="fsSt"><i></i><span></span></div>
     <p class="note" id="fsGame" style="margin-top:4px"></p>
     <div class="fs-grid">
-      <div><div class="k">Kabul edilen olay</div><div class="v" id="fsAcc">0</div></div>
-      <div><div class="k">Atlanan olay</div><div class="v" id="fsRej">0</div></div>
-      <div><div class="k">Ulaşmayan olay</div><div class="v" id="fsMiss">0</div></div>
-      <div><div class="k">Uyarı</div><div class="v" id="fsWarn">0</div></div>
-      <div><div class="k">Son veri</div><div class="v" id="fsAge">–</div></div>
+      <div><div class="k">Accepted events</div><div class="v" id="fsAcc">0</div></div>
+      <div><div class="k">Skipped events</div><div class="v" id="fsRej">0</div></div>
+      <div><div class="k">Events not received</div><div class="v" id="fsMiss">0</div></div>
+      <div><div class="k">Warnings</div><div class="v" id="fsWarn">0</div></div>
+      <div><div class="k">Last data</div><div class="v" id="fsAge">–</div></div>
     </div>
-    <h3 style="margin:18px 0 0;font-size:15px">Son uyarılar</h3>
+    <h3 style="margin:18px 0 0;font-size:15px">Latest warnings</h3>
     <ul class="fs-warns" id="fsWarns"></ul>
   </section>
 
   <section>
-    <h2>Model sağlığı</h2>
-    <p>Katman 4'te eklenecek: kalibrasyonun zaman içinde kayıp kaymadığını gösteren panel.</p>
-    <div class="stub" style="height:90px">Henüz yapılmadı.</div>
+    <h2>Model health</h2>
+    <p>To be added: a panel showing whether calibration drifts over time.</p>
+    <div class="stub" style="height:90px">Not built yet.</div>
   </section>
 
   <section>
-    <h2>Veri kaynağı</h2>
-    <p>Maç verisi: <a href="https://github.com/sportsdataverse/hoopR-nba-data">sportsdataverse/hoopR-nba-data</a>
-      (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; kaynak deponun belirttiğine göre ESPN play-by-play verisi).
-      Veri bu projede temizlendi (skor, süre ve geçerlilik düzeltmeleri); olasılıklar projenin kendi modelinden.
-      Üretilmiş maç gerçek değildir.</p>
+    <h2>Data source</h2>
+    <p>Game data: <a href="https://github.com/sportsdataverse/hoopR-nba-data">sportsdataverse/hoopR-nba-data</a>
+      (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; according to the source repository, ESPN play-by-play data).
+      The data was cleaned in this project (score, clock and validity fixes); the probabilities come from the project's own model.
+      The generated game is not real.</p>
   </section>
 </div>
 

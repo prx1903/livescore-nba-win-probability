@@ -5,25 +5,28 @@ of the two teams (they add up to 1). It also gives the probability of overtime, 
 outcome of each period, and it can replay games event by event as if they were live. Internally the models compute
 the home team's probability p; the away team's is 1 − p.
 
-**Demo:** `docs/index.html` (open it in a browser, or see the GitHub Pages link of this repository), or inside
-Streamlit: `streamlit run app/streamlit/app.py`. The page shows the score-distribution model (see `app/demo/NOTES.md`).
-It replays one NBA night (12 real games of 18 December 2025 and one generated game) with the live probability,
-a half-court view of the last shots, and a model view with accuracy charts. The interface, most code comments and
-the text reports in `results/` are in Turkish.
+**Demo:** `docs/index.html` (open it in a browser, or see the GitHub Pages link of this repository), or as an app in
+Streamlit: `streamlit run app/streamlit/app.py`. It replays one NBA night (12 real games of 18 December 2025 and one
+generated game) with the live probability, a half-court view of the last shots, and a model view with accuracy charts.
+Every probability on the demo screen comes from the score-distribution model (`src/v2`, see `app/demo/NOTES.md`).
+The interface is in English; the comments of the training and data scripts and the text reports in `results/` are
+in Turkish.
 
 ## Results (test seasons 2022-23 to 2025-26, 5,273 games)
 
 | Model | Brier score | Log loss |
 |---|---|---|
 | Pre-game line (spread) only | 0.2045 | 0.5943 |
-| **Logistic model (delivered)**: score margin, time left, pre-game line | **0.1519** | **0.4557** |
-| Score-distribution model (`src/v2`) | 0.1521 | 0.4561 |
+| **Logistic model** (model of the course report): score margin, time left, pre-game line | **0.1519** | **0.4557** |
+| Score-distribution model (`src/v2`, shown in the demo) | 0.1521 | 0.4561 |
 
 - Difference logistic − spread only: −0.0530, 95% game-clustered bootstrap interval [−0.0564, −0.0496].
   The table averages over all snapshots; the difference is averaged within each game first (every game counts
   once), so it is not exactly 0.1519 − 0.2045.
 - The score-distribution model is as accurate as the logistic model for the win probability (difference not
-  distinguishable from zero) and also gives overtime, final-score and period-outcome probabilities.
+  distinguishable from zero) and also gives overtime, final-score and period-outcome probabilities. The demo uses it
+  for every number on the screen, so that the win probability, overtime probability and score ranges agree with each
+  other; the logistic model stays as the comparison in the demo's model view.
 - A model search (gradient boosting, splines, calibration wrappers, ensembles, rolling windows) found no candidate
   that beats the logistic model under a rule written before the test (`results/experiments/README.md`).
 - The feature set was chosen on the validation season 2021-22 (training 2012-13 to 2020-21); the final model was
@@ -111,7 +114,7 @@ python tests/test_simulator.py
 python tests/test_live_replay.py
 python tests/test_feed_parity.py        # page (JavaScript) feed checks = feed_checks.py; needs Node
 python tests/test_model_parity.py       # page (JavaScript) model = v2/refmodel.py; needs Node
-python tests/test_streamlit_app.py      # the Streamlit shell starts; needs streamlit
+python tests/test_streamlit_app.py      # the Streamlit app starts; needs streamlit
 python tests/test_demo_page.py          # numbers on the page = results/; page functions in Node
 python tests/test_docs_consistency.py   # numbers in the documentation = data and result files
 ```

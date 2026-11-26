@@ -3,6 +3,7 @@
 Sources (edit these, never docs/index.html itself):
   app/demo/src/page.html     page structure; the lines /*@style*/, /*@data*/ and /*@script*/ are filled in here
   app/demo/src/style.css     styles
+  app/demo/src/fonts/        the two fonts of the page (embedded as data URLs; SIL Open Font License 1.1)
   app/demo/src/js/*.js       page code, joined in file-name order
   app/demo/day_data.json     the games of the day (built by build_day_data.py)
   results/baseline_report.txt, results/season_type_report.txt   accuracy numbers shown in the Model view
@@ -28,7 +29,8 @@ def find(pattern, text, what):
 
 
 def accuracy():
-    """Accuracy numbers of the delivered model on the test seasons, read from the text reports in results/."""
+    """Accuracy numbers of the delivered model on the test seasons, read from the text reports in results/.
+    The reports are written by the training scripts with Turkish labels; the patterns below match those labels."""
     rep = read(ROOT, 'results', 'baseline_report.txt')
     test = rep.split('== TEST')[1]
     best, = find(r'Seçilen özellik kümesi \(doğrulama Brier\): (.+)$', rep, 'the selected feature set')
@@ -82,11 +84,28 @@ def data_block():
     return 'const DAY=' + dumps(day) + ';\nconst ACC=' + dumps(accuracy()) + ';\nconst MODEL=' + dumps(model) + ';\n'
 
 
+FONTS = [('Figtree', w, f'figtree-latin-{w}-normal.woff2') for w in (400, 500, 600, 700)] + \
+        [('Big Shoulders Display', w, f'big-shoulders-display-latin-{w}-normal.woff2') for w in (600, 700, 800)]
+
+
+def font_faces():
+    """@font-face rules with the fonts embedded as data URLs, so the page looks the same without internet.
+    Files: app/demo/src/fonts (latin subset from the Fontsource packages, SIL Open Font License 1.1, see OFL-*.txt)."""
+    import base64
+    rules = []
+    for family, weight, name in FONTS:
+        data = base64.b64encode(open(os.path.join(SRC, 'fonts', name), 'rb').read()).decode('ascii')
+        rules.append(f"@font-face{{font-family:'{family}';font-style:normal;font-weight:{weight};font-display:swap;"
+                     f"src:url(data:font/woff2;base64,{data}) format('woff2')}}\n")
+    return ''.join(rules)
+
+
 def build():
     js_dir = os.path.join(SRC, 'js')
     script = ''.join(read(js_dir, f) for f in sorted(os.listdir(js_dir)) if f.endswith('.js'))
     page = read(SRC, 'page.html')
-    for marker, content in (('/*@style*/\n', read(SRC, 'style.css')), ('/*@data*/\n', data_block()), ('/*@script*/\n', script)):
+    style = font_faces() + read(SRC, 'style.css')
+    for marker, content in (('/*@style*/\n', style), ('/*@data*/\n', data_block()), ('/*@script*/\n', script)):
         assert page.count(marker) == 1, 'marker must appear exactly once in page.html: ' + marker.strip()
         page = page.replace(marker, content)
     return page
