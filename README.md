@@ -7,7 +7,8 @@ the home team's probability p; the away team's is 1 − p.
 
 **Demo:** `docs/index.html` (open it in a browser, or see the GitHub Pages link of this repository), or as an app in
 Streamlit: `streamlit run app/streamlit/app.py`. It replays one NBA night (12 real games of 18 December 2025 and one
-generated game) with the live probability, a half-court view of the last shots, and a model view with accuracy charts.
+generated game): a fixture list of the day, a page per game with pregame, live and final probability views, a full
+court with the ball and the shots, team stats, and a model view with accuracy and model-health charts.
 Every probability on the demo screen comes from the score-distribution model (`src/v2`, see `app/demo/NOTES.md`).
 The interface is in English; the comments of the training and data scripts and the text reports in `results/` are
 in Turkish.
@@ -32,7 +33,8 @@ in Turkish.
 - The feature set was chosen on the validation season 2021-22 (training 2012-13 to 2020-21); the final model was
   trained on 2012-13 to 2021-22.
 
-Details: `results/baseline_report.txt`, `results/season_type_report.txt`, `results/v2/model_report.txt`.
+Details: `results/baseline_report.txt`, `results/season_type_report.txt`, `results/v2/model_report.txt`,
+`results/v2/model_health.json` (test seasons month by month).
 
 ## Repository structure
 
@@ -92,6 +94,7 @@ python src/eval_by_season_type.py data/processed models/model_coefficients.json 
 python -I src/v2/prep.py data/processed results/v2
 python -I src/v2/ratings.py data/processed results/v2
 python -I src/v2/model.py results/v2 models/model_coefficients.json
+python -I src/v2/model_health.py results/v2          # error and calibration by test season and month -> model_health.json
 
 # 7. Model search (needs lightgbm; about 8 minutes)
 python -I src/experiments/snapshots.py data/processed results/v2/pregame.parquet results/experiments/snapshots.parquet

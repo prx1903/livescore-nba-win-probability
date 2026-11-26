@@ -85,6 +85,19 @@ def test_accuracy_numbers_match_result_files():
         assert typed not in sources, typed
 
 
+def test_model_health_numbers_match_the_result_file():
+    # the model-health chart reads results/v2/model_health.json; its overall Brier is the one of metrics.json
+    h = json.load(open(os.path.join(ROOT, 'results', 'v2', 'model_health.json'), encoding='utf-8'))
+    met = json.load(open(os.path.join(ROOT, 'results', 'v2', 'metrics.json'), encoding='utf-8'))
+    acc = _js.json_const(SRC, 'ACC')['health']
+    assert acc['overall']['brier'] == round(met['win']['brier_new'], 4) == h['overall']['brier']
+    assert [s['season'] for s in acc['seasons']] == ['2022-23', '2023-24', '2024-25', '2025-26']
+    assert acc['seasons'] == [{k: s[k] for k in ('season', 'games', 'n', 'brier', 'ece')} for s in h['seasons']]
+    assert sum(s['n'] for s in acc['seasons']) == met['win']['n']
+    assert acc['months'] == [{k: m[k] for k in ('month', 'season', 'games', 'brier')} for m in h['months']]
+    assert all(m['games'] >= 20 for m in acc['months'])
+
+
 def test_probability_text_is_never_certain_before_the_end():
     if not _js.node():
         return 'skip: Node is not installed'

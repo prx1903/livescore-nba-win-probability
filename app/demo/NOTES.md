@@ -17,14 +17,31 @@ by `build_page.py`; edit the sources, not the page. It replays the NBA night of
   event. Events arrive on average 6, at most 30 game seconds apart.
 
 ## Views
-- **Games:** the list of games, the selected game (win probability of both teams, its curve, score), the day panel,
-  the last events and the data status. The list shows the team that is more likely to win.
+Three views (top bar): Games, Stats, Model. Explanations sit behind the "i" buttons, not on the screen.
+- **Games:** the fixture list of the day, grouped live / upcoming / final, with filters. Each card: status, scores, a
+  small win-probability curve and a ring with the favourite's probability (the winner, "W", when the game is over).
+  A card opens the game in Stats.
+- **Stats:** one game; the centre column changes with the phase of the game.
+  Pregame: probability ring, final score difference (seven ranges: 11+, 6-10, 1-5 for each team and "Tie -> OT"),
+  projected score, overtime probability, line, strength scale and home advantage.
+  Live: probability bar, win-probability curve (the dot on the left is the pregame value), court, score by period,
+  final score difference, "Why this probability" (the parts of the expected margin as bars), team stats, score margin
+  and four cards (lead changes, biggest lead, time in front, longest unanswered run).
+  Final: result badge (did the pregame favourite win), the full curve, "Predicted vs actual difference" (the pregame
+  forecast of the score difference with the real range outlined; a game that went to overtime was tied after four
+  quarters), this game's Brier score (model and pregame probability alone) and the winner's lowest probability.
   A finished game shows its result: the winner has 100% (the model's value at the last event can be 99% in a
-  one-point game), and the text names the winner instead of a forecast.
-- **Half court:** the ball moves frame by frame with the game clock (entry from half court, pass points, arcing shot,
-  rebound, free throw, turnover). Shot and rebound locations, times and teams come from the data; pass points and
-  rebound directions are only visual. The last 10 shots are marked (team colour, filled = made). At release a ring,
-  a dashed arc to the rim and a label ("shot · 2PT / 3PT", free throw) appear; at the rim a ring shows made or missed.
+  one-point game).
+- **Court (Stats):** full court, 94 x 50 ft. Live mode: the ball moves frame by frame with the game clock (pass points,
+  arcing shot, rebound, free throw, turnover, travel to half court on a change of possession) and the last 10 shots of
+  the current half are marked; the home team attacks the left basket in the first half and the right one from Q3 on
+  (the data does not record the real sides; this is a visual choice). Shot chart mode: every shot so far, the away
+  team at the left basket and the home team at the right one, with period and team filters and the shooting
+  percentage by zone (paint, mid-range, 3PT). Shot and rebound locations, times and teams come from the data; pass
+  points and rebound directions are only visual.
+- **Team stats (Stats):** field goals and 3-pointers from the located shots, free throws, offensive and defensive
+  rebounds, turnovers from the event classes, fouls from the event texts (the team of a foul is the team that
+  committed it: after all 265 shooting fouls of the day the free throws go to the other team).
 - **Data feed:** every event of every game passes the checks of `src/feed_checks.py` (same rules and warning texts;
   `tests/test_feed_parity.py` compares the JavaScript port with the Python checks on 16,000 random events). The badge on the game screen, the row in
   the list and the data panel show the state: normal, warning (a warning in the last 120 game seconds) or stale (no
@@ -32,16 +49,19 @@ by `build_page.py`; edit the sources, not the page. It replays the NBA night of
   the selected game: "missing events" drops about 30% of its events (fixed seed, the last event always arrives),
   "40 s delay" stops its feed for 40 s in the middle of the game. That game's score, probability, curve, court and last
   events then come only from the events that arrived. The real data of this day gives no warning.
-- **Home advantage** (in "Pregame expectation"): the model takes the expected margin from the pre-game line
+- **Home advantage** (Stats, pregame): the model takes the expected margin from the pre-game line
   (expected margin = a + b x line), and the line already contains the home advantage. The panel splits the expected
   margin into a home part (b x H) and a team-strength part; H is the league-wide home edge learned by the team ratings
   (`src/v2/ratings.py`, value before the game). This split is an estimate and the panel says so. The season chart shows
   the mean regulation margin and the mean line of regular-season games; the current season uses only games before
   18 December 2025.
 - **Model:** Brier score, log loss, the Brier score of always saying 50% (exactly 0.25), errors by season type (including playoff), calibration curve for both teams (every
-  test moment counted once for each team) and error by time
-  remaining (test seasons 2023-2026, numbers from `results/v2/metrics.json`; the line alone from `results/baseline_report.txt`). For each finished real game, its own
-  error. The generated game is excluded from every accuracy number.
+  test moment counted once for each team), error by time remaining (test seasons 2022-23 to 2025-26, numbers from
+  `results/v2/metrics.json`; the line alone from `results/baseline_report.txt`) and model health: the Brier score of
+  every test month and the calibration gap of every test season (`results/v2/model_health.json`, recomputed by
+  `src/v2/model_health.py` from the saved parameters on the same snapshots; the script stops if its overall Brier score
+  differs from metrics.json). For each finished real game, its own error. The generated game is excluded from every
+  accuracy number.
 
 - **Model on the screen:** every probability of the match screen comes from the score-distribution model (`src/v2`),
   so the win probability, the overtime probability, the expected score and the score ranges agree with each other.
@@ -50,13 +70,13 @@ by `build_page.py`; edit the sources, not the page. It replays the NBA night of
   (`models/model_coefficients.json`, the model of the course report) is shown in the Model view as the comparison.
 - **Probability text:** before the end of a game a value that rounds to 100 is written ">99%" (and "<1%");
   only a finished game shows 100%.
-- **Score ranges ("Score distribution"):** probability that the margin at the end of regulation (or of the overtime being
+- **Final score difference:** probability that the margin at the end of regulation (or of the overtime being
   played) falls in seven ranges, with the overtime probability and the expected final score.
-- **Why this probability ("Why this probability now?"):** the pieces of the expected final margin (current margin, team strength,
+- **Why this probability:** the pieces of the expected final margin (current margin, team strength,
   home advantage, lead shrink) and its typical error.
 - **Strength scale and team colours:** the pre-game line on an axis; every game is drawn in the colours of its two
   teams (colour table from the earlier prototype, no logos).
-- **Numbers of the Model view** are read from `results/v2/metrics.json`, `results/baseline_report.txt` and `results/season_type_report.txt` when
+- **Numbers of the Model view** are read from `results/v2/metrics.json`, `results/v2/model_health.json`, `results/baseline_report.txt` and `results/season_type_report.txt` when
   the page is built; none is typed into the sources (`tests/test_demo_page.py` checks this).
 
 ## What is real and what is not

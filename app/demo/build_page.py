@@ -8,6 +8,7 @@ Sources (edit these, never docs/index.html itself):
   app/demo/day_data.json     the games of the day (built by build_day_data.py)
   results/baseline_report.txt, results/season_type_report.txt   accuracy numbers shown in the Model view
   results/v2/metrics.json, results/v2/sim_params.json           accuracy and parameters of the model shown in the page
+  results/v2/model_health.json                                   model health by test season and month (src/v2/model_health.py)
 
 Usage (from the repository root): python -I app/demo/build_page.py [output file]   -> docs/index.html
 tests/test_demo_page.py checks that docs/index.html is exactly what this script builds."""
@@ -63,7 +64,16 @@ def accuracy():
             'overall': {'m': round(win['brier_new'], 4), 's': float(br_spread), 'll': round(win['ll_new'], 4), 'n': win['n'],
                         'games': sum(r['n'] for r in rows), 'logit': {'m': float(br), 'll': float(ll)},
                         'diff': [round(x, 4) for x in win['diff_new_delivered']]},
-            'season': {'rows': rows, 'diff': diff}}
+            'season': {'rows': rows, 'diff': diff},
+            'health': health()}
+
+
+def health():
+    """Model health on the test seasons (results/v2/model_health.json, written by src/v2/model_health.py)."""
+    h = json.loads(read(ROOT, 'results', 'v2', 'model_health.json'))
+    return {'overall': {'brier': h['overall']['brier'], 'ece': h['overall']['ece']},
+            'seasons': [{k: x[k] for k in ('season', 'games', 'n', 'brier', 'ece')} for x in h['seasons']],
+            'months': [{k: x[k] for k in ('month', 'season', 'games', 'brier')} for x in h['months']]}
 
 
 def models():

@@ -32,7 +32,7 @@ function frame(ts){
 function setPlay(on){playing=on;lastFrame=on?performance.now():0;  /* so that the first frame is not lost */
   el('play').textContent=on?'❚❚':'▶';el('play').title=on?'Pause':'Play'}
 el('play').onclick=()=>setPlay(!playing);
-el('feedMode').onchange=e=>{feedMode=e.target.value;syncFeed();draw()};
+el('feedModes').onclick=e=>{const b=e.target.closest('button');if(!b)return;feedMode=b.dataset.v;syncFeed();draw()};
 el('speed').onchange=e=>{speed=+e.target.value};
 el('scrub').min=DAY.dayStart; el('scrub').max=DAY.dayEnd; el('scrub').step=30;
 el('scrub').oninput=e=>{T=+e.target.value;draw()};
@@ -66,4 +66,4 @@ document.addEventListener('keydown',e=>{
     const at=vis.indexOf(sel); if(at>=0){sel=vis[(at+(e.code==='ArrowDown'?1:vis.length-1))%vis.length];markSel();drawMatch()}}
 });
 paintRows(); paintFixtures(); rebuild(); sel=ST.findIndex(s=>s.s==='live'); if(sel<0)sel=0;
-buildData(); drawCal(); drawTime(); drawAccText(); draw(); requestAnimationFrame(frame);
+buildData(); drawCal(); drawTime(); drawAccText(); drawHealth(); draw(); requestAnimationFrame(frame);

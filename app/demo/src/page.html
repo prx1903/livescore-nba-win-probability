@@ -162,90 +162,73 @@
 
 <!-- ============ MODEL ============ -->
 <div class="model hidden" id="viewModel">
-  <h1>How reliable is the model?</h1>
-  <p class="lead">These numbers come from games the model never saw: the models were built on seasons up to 2022 and
-     measured on 2023–2026 games. The game screen does not show these numbers; there, a warning badge appears only when
-     something goes wrong in the data feed.</p>
+  <div class="mhead">
+    <h1>Model</h1><span class="cnt">test seasons 2022-23 – 2025-26</span>
+    <button class="info" type="button" aria-label="About these numbers" id="modelInfo"></button>
+  </div>
   <div class="tiles">
     <div class="tile"><div class="v" id="tBrier"></div><div class="k">Brier score (0 is best)</div></div>
     <div class="tile"><div class="v" id="tLogloss"></div><div class="k">Log loss</div></div>
     <div class="tile"><div class="v" id="tN"></div><div class="k">Test moments</div></div>
     <div class="tile"><div class="v">0.2500</div><div class="k">Brier if we always said 50%</div></div>
   </div>
-  <p class="note" id="modelNote"></p>
 
-  <section>
-    <h2>Calibration</h2>
-    <p>When the model says 70%, does that team really win seven times out of ten?</p>
-    <div class="chartbox" id="calChart"></div>
-    <p class="note" id="calNote"></p>
-  </section>
-
-  <section>
-    <h2>Error as the game goes on</h2>
-    <p>Brier score (0 is best) by the part of the game where it was measured. Comparison: a model that knows only the pregame line.</p>
-    <div class="chartbox" id="timeChart"></div>
-    <p class="note" id="timeNote"></p>
-  </section>
-
-  <section>
-    <h2>Error by game type</h2>
-    <p>This table is for the logistic model. The model was trained on all game types together; there is no separate setting for playoff or play-in games.</p>
-    <table class="t">
-      <thead><tr><th>Type</th><th>Games</th><th>Moments</th><th>Brier</th><th>95% interval</th><th>Log loss</th></tr></thead>
-      <tbody id="seasonRows"></tbody>
-    </table>
-    <p class="note" id="seasonNote"></p>
-  </section>
-
-  <section>
-    <h2>Data feed checks</h2>
-    <p>Every incoming event passes these rules. The model computes the probability only from the last accepted state.</p>
-    <ul class="rules">
-      <li>If the score, period or clock field is empty, the event is skipped.</li>
-      <li>If the sequence number goes back, the event is treated as a repeat and skipped; if there is a gap, the number of missing events is reported.</li>
-      <li>If the game clock goes back, the event is skipped.</li>
-      <li>If the score goes down, the previous score is kept and a warning is given.</li>
-      <li>If the period jumps by more than one, or more than 120 seconds of game time pass between two events, a warning is given.</li>
-      <li>If no new event arrives for 30 seconds of real time, the data is marked stale.</li>
-      <li>If there is no pregame line, the two teams are treated as even and this is reported.</li>
-    </ul>
-    <div style="margin-top:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-      <label>Feed test
-        <select id="feedMode">
-          <option value="normal">normal feed</option>
-          <option value="drop">30% of events missing</option>
-          <option value="delay">40-second delay</option>
-        </select>
-      </label>
-      <span class="note" style="margin:0">The test applies to the game selected on the game screen: that game's badge, row, score and probability come only from the events that arrive.</span>
+  <div class="mgrid">
+    <div class="panel card2">
+      <div class="ch"><h3>Calibration</h3><button class="info" type="button" aria-label="About this chart" id="calInfo"></button></div>
+      <div class="chartbox flat" id="calChart"></div>
     </div>
-    <div class="fs-st" id="fsSt"><i></i><span></span></div>
-    <p class="note" id="fsGame" style="margin-top:4px"></p>
-    <div class="fs-grid">
-      <div><div class="k">Accepted events</div><div class="v" id="fsAcc">0</div></div>
-      <div><div class="k">Skipped events</div><div class="v" id="fsRej">0</div></div>
-      <div><div class="k">Events not received</div><div class="v" id="fsMiss">0</div></div>
-      <div><div class="k">Warnings</div><div class="v" id="fsWarn">0</div></div>
-      <div><div class="k">Last data</div><div class="v" id="fsAge">–</div></div>
+    <div class="panel card2">
+      <div class="ch"><h3>Error through the game</h3><button class="info" type="button" aria-label="About this chart" id="timeInfo"></button></div>
+      <div class="chartbox flat" id="timeChart"></div>
     </div>
-    <h3 style="margin:18px 0 0;font-size:15px">Latest warnings</h3>
-    <ul class="fs-warns" id="fsWarns"></ul>
-  </section>
 
-  <section>
-    <h2>Model health</h2>
-    <p>To be added: a panel showing whether calibration drifts over time.</p>
-    <div class="stub" style="height:90px">Not built yet.</div>
-  </section>
+    <div class="panel card2 wide">
+      <div class="ch"><h3>Model health</h3><button class="info" type="button" aria-label="About this chart" id="healthInfo"></button></div>
+      <div class="chartbox flat" id="healthChart"></div>
+      <div class="hseasons" id="healthSeasons"></div>
+    </div>
 
-  <section>
-    <h2>Data source</h2>
-    <p>Game data: <a href="https://github.com/sportsdataverse/hoopR-nba-data">sportsdataverse/hoopR-nba-data</a>
-      (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; according to the source repository, ESPN play-by-play data).
-      The data was cleaned in this project (score, clock and validity fixes); the probabilities come from the project's own model.
-      The generated game is not real.</p>
-  </section>
+    <div class="panel card2">
+      <div class="ch"><h3>Error by game type</h3><button class="info" type="button" aria-label="About this table" id="seasonInfo"></button></div>
+      <table class="t">
+        <thead><tr><th>Type</th><th>Games</th><th>Moments</th><th>Brier</th><th>95% interval</th><th>Log loss</th></tr></thead>
+        <tbody id="seasonRows"></tbody>
+      </table>
+    </div>
+
+    <div class="panel card2">
+      <div class="ch"><h3>Data feed checks</h3><button class="info" type="button" aria-label="About the feed checks"
+        data-tip="Every incoming event passes these rules; the model computes the probability only from the last accepted state. The feed test applies to the game selected in Stats: missing events drops about 30% of its events, delay stops its feed for 40 s in the middle of the game; after 30 s without data the feed is marked stale."></button></div>
+      <ul class="rules">
+        <li><b>Empty field</b>skip</li>
+        <li><b>Sequence goes back</b>skip as repeat</li>
+        <li><b>Sequence gap</b>report missing</li>
+        <li><b>Clock goes back</b>skip</li>
+        <li><b>Score goes down</b>keep previous</li>
+        <li><b>Period jump · 120 s gap</b>warn</li>
+        <li><b>No data for 30 s</b>stale</li>
+        <li><b>No pregame line</b>teams even</li>
+      </ul>
+      <div class="fs-row">
+        <div class="seg" id="feedModes"><button data-v="normal" aria-pressed="true">Normal</button><button data-v="drop">30% missing</button><button data-v="delay">40 s delay</button></div>
+        <div class="fs-st" id="fsSt"><i></i><span></span></div>
+      </div>
+      <p class="fs-game" id="fsGame"></p>
+      <div class="fs-grid">
+        <div><div class="k">Accepted</div><div class="v" id="fsAcc">0</div></div>
+        <div><div class="k">Skipped</div><div class="v" id="fsRej">0</div></div>
+        <div><div class="k">Not received</div><div class="v" id="fsMiss">0</div></div>
+        <div><div class="k">Warnings</div><div class="v" id="fsWarn">0</div></div>
+        <div><div class="k">Last data</div><div class="v" id="fsAge">–</div></div>
+      </div>
+      <ul class="fs-warns" id="fsWarns"></ul>
+    </div>
+  </div>
+
+  <p class="source">Data: <a href="https://github.com/sportsdataverse/hoopR-nba-data">sportsdataverse/hoopR-nba-data</a>
+    (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; ESPN play-by-play according to the source repository),
+    cleaned in this project. Probabilities: the project's own model. The generated game is not real.</p>
 </div>
 
 <script>
