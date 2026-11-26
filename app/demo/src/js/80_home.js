@@ -11,13 +11,12 @@ function drawHome(g){
   el('homeSplit').dataset.g=g.id;
   const HM=DAY.home,b=HM.b[1],vp=b*g.H,cur=HM.seasons[HM.seasons.length-1];
   el('homeSplit').innerHTML=`
-    <dt>League-wide home advantage (estimate)</dt><dd>${sg1(g.H)} points</dd>
-    <dt>Margin the model expects</dt><dd>${side(g,g.mu)}</dd>
-    <dt>— from home advantage</dt><dd>${side(g,vp)}</dd>
-    <dt>— from the strength gap</dt><dd>${side(g,g.mu-vp)}</dd>`;
-  el('homeTxt').textContent='The model does not use home advantage as a separate input: it takes the expected margin from the betting line, and the line already includes this advantage. '
-    +'The split here is an estimate. The size of the advantage is the league-wide home margin learned while the team strength ratings are updated. '
-    +`Because the model multiplies the line by ${b.toFixed(2)} (in past games the actual margin was a little smaller than the line), the home share comes out a little smaller than the advantage.`
+    <dt>League home edge</dt><dd>${sg1(g.H)} pts</dd>
+    <dt>Expected margin</dt><dd>${side(g,g.mu)}</dd>
+    <dt>— home court</dt><dd>${side(g,vp)}</dd>
+    <dt>— team strength</dt><dd>${side(g,g.mu-vp)}</dd>`;
+  const why='The model takes the expected margin from the betting line, which already includes home advantage; the split shown here is an estimate. '
+    +`The advantage is the league-wide home margin learned by the team ratings. The model multiplies the line by ${b.toFixed(2)}, so the home share is a little smaller than the advantage.`
     +(g.syn?' In the generated game, strengths and advantage are end-of-season values.':'');
   /* season chart: bar = actual average regulation margin, dot = average betting line */
   const S=HM.seasons,W=640,H=250,L=40,R=10,T0=12,B=34,PW=W-L-R,PH=H-T0-B,bw=PW/S.length;
@@ -34,13 +33,12 @@ function drawHome(g){
   });
   s+=`<text x="12" y="${T0+PH/2}" text-anchor="middle" font-size="12" fill="var(--ink-2)" transform="rotate(-90 12 ${T0+PH/2})">points, in favour of home</text></svg>`;
   const box=el('homeChart');
-  box.innerHTML=`<div class="lg"><span><i style="border-top:10px solid var(--axis);width:10px;vertical-align:0"></i>actual average regulation margin</span>`
-    +`<span><i style="border:0;width:9px;height:9px;border-radius:50%;background:var(--ink);vertical-align:0"></i>average betting line</span>`
-    +`<span><i style="border-top:10px solid var(--accent);width:10px;vertical-align:0"></i>${cur.season}, up to ${DATE_EN}</span></div>`+s;
+  box.innerHTML=`<div class="lg"><span><i style="border-top:10px solid var(--axis);width:10px;vertical-align:0"></i>home margin</span>`
+    +`<span><i style="border:0;width:9px;height:9px;border-radius:50%;background:var(--ink);vertical-align:0"></i>betting line</span>`
+    +`<span><i style="border-top:10px solid var(--accent);width:10px;vertical-align:0"></i>${cur.season} so far</span></div>`+s;
   bindTips(box);
   const po=HM.playoff;
-  el('homePO').textContent=`In the ${cur.season} regular season up to ${DATE_EN} (${fmt(cur.n)} games): average line ${sg1(cur.spread)}, actual average regulation margin ${sg1(cur.margin)} points, home win rate ${(cur.home_win*100).toFixed(1)}%. `
-    +`In playoff games from ${S[0].season} to ${S[S.length-2].season} (${fmt(po.n)} games): average margin ${sg1(po.margin)}, average line ${sg1(po.spread)}, home win rate ${(po.home_win*100).toFixed(1)}%. `
-    +'The causes of the change between seasons cannot be separated with this data.';
+  tip('homeInfo',why+` Chart: bars are the average regulation margin of home teams per season, dots the average betting line (${cur.season}: games up to ${DATE_EN}). `
+    +`Playoffs ${S[0].season}–${S[S.length-2].season} (${fmt(po.n)} games): margin ${sg1(po.margin)}, line ${sg1(po.spread)}, home won ${(po.home_win*100).toFixed(1)}%.`);
 }
 

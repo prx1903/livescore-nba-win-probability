@@ -1,6 +1,11 @@
 let curView='games';                                     /* games | stats | model */
 /* ---------- drawing ---------- */
-function drawMatch(){syncFeed();const g=G[sel],st=ST[sel];setTeamVars(document.documentElement,g);drawHero(g,st);drawCurve(g,st);drawRest(g,st);updateData();drawHome(g);drawDist(g,st);drawWhy(g,st);drawScale(g)}
+function drawMatch(){
+  syncFeed(); const g=G[sel],st=ST[sel],ph=phaseOf(st);
+  setTeamVars(document.documentElement,g); showPhase(ph);
+  drawHero(g,st); if(ph!=='pre')drawCurve(g,st); drawRest(g,st); updateData(); drawDist(g,st); drawWhy(g,st);
+  if(ph==='pre'){drawHome(g);drawScale(g)}
+}
 /* each row of the list carries the colours of its own two teams */
 function paintRows(){ROW.forEach((r,i)=>setTeamVars(r.b,G[i]))}
 function draw(){

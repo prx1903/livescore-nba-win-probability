@@ -65,59 +65,50 @@
     </div>
   </div>
 
-  <!-- centre: game -->
-  <div>
-    <div class="panel">
-      <div class="hero">
-        <div class="status" id="st"></div>
-        <div class="score" id="sc"></div>
-        <div class="tug">
-          <div class="bar"><i class="aa" id="barA"></i><i class="hh" id="barH"></i></div>
-          <div class="lab"><span id="labA"></span><span id="labH"></span></div>
-          <p id="tugTxt"></p>
-        </div>
-      </div>
-      <div class="chart">
-        <h3>Win probability through the game</h3>
-        <p class="cap" id="curveCap"></p>
-        <div id="curveWrap"></div>
-      </div>
+  <!-- centre: the selected game; cards are shown or hidden by the game's phase (pregame / live / final) -->
+  <div class="mcol" id="mcol">
+    <div class="panel hero2">
+      <div class="status" id="st"></div>
+      <div class="score" id="sc"></div>
+      <div id="wpTop"></div>
     </div>
 
-    <div class="panel sec">
-      <button><span class="t">Game flow</span><span class="d">quarter scores, away – home</span></button>
-      <div class="body"><div class="pergrid" id="per"></div></div>
+    <div class="panel card2 ph-live ph-final">
+      <div class="ch"><h3>Win probability</h3><button class="info" type="button" aria-label="About this chart"
+        data-tip="The home team's chance to win after every play. Above the middle line the home team is more likely to win, below it the away team. The dot on the left is the pregame value."></button></div>
+      <div id="curveWrap"></div>
     </div>
 
-    <div class="panel sec">
-      <button><span class="t">Score distribution</span><span class="d">where the final margin is likely to land</span></button>
-      <div class="body"><div id="dist"></div></div>
+    <div class="panel card2 ph-live ph-final">
+      <div class="ch"><h3>Score</h3></div>
+      <div id="per"></div>
     </div>
 
-    <div class="panel sec">
-      <button><span class="t">Why this probability now?</span><span class="d">the parts of the probability</span></button>
-      <div class="body"><div id="why"></div></div>
+    <div class="panel card2">
+      <div class="ch"><h3 id="distTitle">Final score difference</h3><button class="info" type="button" aria-label="About this chart" id="distInfo"></button></div>
+      <div id="dist"></div>
+      <div class="kpis" id="kpis"></div>
     </div>
 
-    <div class="panel sec">
-      <button><span class="t">Pregame expectation</span><span class="d">strength gap and home advantage</span></button>
-      <div class="body">
-        <dl class="kv" id="pre"></dl>
-        <h3 style="margin:18px 0 0;font-size:15px">Home advantage</h3>
-        <dl class="kv" id="homeSplit" style="padding-top:6px"></dl>
-        <p class="note" id="homeTxt"></p>
-        <div class="chartbox" id="homeChart" style="margin-top:12px;--cw:640px"></div>
-        <p class="note" id="homePO"></p>
-        <h3 style="margin:18px 0 0;font-size:15px">Strength scale</h3>
-        <div class="chartbox" id="scale" style="margin-top:8px;--cw:640px"></div>
-        <p class="note" id="scaleTxt"></p>
-      </div>
+    <div class="panel card2 ph-live">
+      <div class="ch"><h3>Why this probability</h3><button class="info" type="button" aria-label="About this chart" id="whyInfo"></button></div>
+      <div id="why"></div>
+    </div>
+
+    <div class="panel card2 ph-pre">
+      <div class="ch"><h3>Strength scale</h3><button class="info" type="button" aria-label="About this chart" id="scaleInfo"></button></div>
+      <div id="scale"></div>
+    </div>
+
+    <div class="panel card2 ph-pre">
+      <div class="ch"><h3>Home advantage</h3><button class="info" type="button" aria-label="About this chart" id="homeInfo"></button></div>
+      <dl class="kv" id="homeSplit"></dl>
+      <div class="chartbox flat" id="homeChart" style="--cw:640px"></div>
     </div>
   </div>
 
-  <!-- right: side panels -->
+  <!-- right: court, plays, data status -->
   <div class="rail-r">
-    <div class="panel"><h3>Today</h3><div class="sum" id="sum"></div></div>
     <div class="panel"><h3>Latest plays</h3>
       <div class="courtwrap">
         <svg id="court" class="court" viewBox="-0.5 -5.75 51 48.25" role="img" aria-label="Ball movement and where the latest shots were taken">
