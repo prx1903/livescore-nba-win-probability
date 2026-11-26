@@ -121,5 +121,5 @@ function drawRest(g,st){
   el('feed').innerHTML=last.length?last.map(e=>
     `<li><span class="t">${perName(e[4])} ${e[5]}</span><span>${evtr(e[6])}</span><span class="sc">${e[3]}–${e[2]}</span></li>`).join('')
     :'<li><span class="t">—</span><span>Not started</span><span></span></li>';
-  drawCourt(g,st);
+  drawCourt(g,st); drawGameStats(g,st);
 }

@@ -83,9 +83,9 @@ function drawTime(){
 }
 /* the data panel is built once: its links are not recreated every frame */
 function buildData(){
-  el('data').innerHTML=`<div class="st"><i></i><span id="dSt"></span></div><span id="dTxt"></span>
+  el('data').innerHTML=`<div class="st"><i></i><span id="dSt"></span></div><div class="dcnt" id="dTxt"></div>
        <span class="lastw" id="dLast" hidden></span>
-       <small>Rules, counters and the feed test are in the <a href="#" class="linkbtn" id="toModel">Model view</a>.</small>`;
+       <small><a href="#" class="linkbtn" id="toModel">Feed checks →</a></small>`;
   el('toModel').onclick=e=>{e.preventDefault();view('model')};
 }
 const evTime=it=>perShort(it.t!==undefined?it.t:it.e[0]);
@@ -96,10 +96,10 @@ function updateData(){
   const fs=feedState(sel),L=fs.k?fs.L[fs.k-1]:null,g=G[sel];
   el('data').className='datapanel'+(fs.s==='warn'?' warn':fs.s==='bad'?' bad':'');
   el('dSt').textContent=FS_TXT[fs.s];
-  el('dTxt').textContent=!L?'No events yet.'
-    :`${fmt(L.acc)} events processed, ${fmt(L.rej)} skipped, ${fmt(L.miss)} not received.`+(fs.s==='bad'?` No new data for ${f0(fs.age)} seconds; the probability shown may be out of date.`:'');
+  const c=(v,k)=>`<span><b>${L?fmt(v):0}</b>${k}</span>`;
+  el('dTxt').innerHTML=c(L&&L.acc,'accepted')+c(L&&L.rej,'skipped')+c(L&&L.miss,'missing');
   const last=fs.items[fs.items.length-1];
-  el('dLast').hidden=!(last&&fs.s!=='ok'); if(last)el('dLast').textContent='Latest warning: '+last.m;
+  el('dLast').hidden=!(last&&fs.s!=='ok'); if(last)el('dLast').textContent=last.m;
   /* Model view */
   const sb=el('fsSt'); sb.className='fs-st'+(fs.s==='warn'?' warn':fs.s==='bad'?' bad':''); sb.querySelector('span').textContent=FS_TXT[fs.s];
   el('fsGame').textContent=`Game: ${g.away} @ ${g.home}${g.syn?' (generated game)':''}, day time ${hhmm(T)}. Test: `

@@ -172,7 +172,8 @@ svg.curve{width:100%;height:auto;display:block}
 .court .cfloor{fill:var(--court);stroke:var(--court-line)}
 .court .cpaint{fill:var(--court-paint)}
 .court .s-made{stroke:var(--mark-edge,#111);stroke-width:.4}
-.court .s-miss,.court .ball,.court .btrail{filter:drop-shadow(0 0 .3px #111) drop-shadow(0 0 .3px #111)}
+.court .ball,.court .btrail{filter:drop-shadow(0 0 .3px #111) drop-shadow(0 0 .3px #111)}
+.court .s-miss{filter:drop-shadow(0 0 .25px #111)}
 .court .s-miss{fill:none;stroke-width:.45}
 .court .hit{fill:transparent;stroke:none}
 .court .pulse{fill:none;stroke-width:.3;transform-box:fill-box;transform-origin:center;
@@ -350,6 +351,44 @@ select{background:var(--surface-2);color:var(--ink);border:1px solid var(--line)
 .wr.tot{padding-top:8px;border-top:1px solid var(--line)}
 .wr.tot .k{color:var(--ink)}
 .chartbox.flat{border:0;padding:6px 0 0;background:none}
+
+/* ---------- stats view: court, team stats, margin ---------- */
+.seg{display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:var(--surface-2)}
+.ch .seg{margin-left:auto}.ch .seg+.info{margin-left:8px}
+.seg button{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--page)}
+.court{margin-top:2px}
+.cends{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px;font-size:12px;font-weight:600;color:var(--ink-2)}
+.cends b{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 6px;vertical-align:-1px}
+.cends b.a,.thead i.a,.zv .a::before{background:var(--away)} .cends b.h,.thead i.h,.zv .h::before{background:var(--home)}
+.cends .lg{color:var(--muted);font-weight:500}
+.mk{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--muted);margin:0 4px 0 8px;vertical-align:0}
+.mk.o{background:none;border:1.5px solid var(--muted)}
+.cfilt{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}
+.zones{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.zones:empty{display:none}
+.zones>div{background:var(--surface-2);border-radius:var(--r-s);padding:8px 12px}
+.zones small{font-size:12px;font-weight:600;color:var(--muted)}
+.zv{display:flex;justify-content:space-between;font-family:var(--f-num);font-weight:700;font-size:20px}
+.zv span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:3px}
+.zv span:empty{visibility:hidden}
+.thead{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:4px}
+.thead i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.trow{display:grid;grid-template-columns:60px 1fr 130px 1fr 60px;align-items:center;gap:10px;padding:5px 0}
+.trow .v{font-family:var(--f-num);font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.trow .v.r{text-align:right}
+.trow .k{text-align:center;font-size:13px;font-weight:600;color:var(--ink-2);line-height:1.2}
+.trow .k small{display:block;font-size:12px;font-weight:500;color:var(--muted)}
+.tb{height:8px;border-radius:999px;background:var(--surface-2);display:flex}
+.tb.l{justify-content:flex-end}
+.tb i{border-radius:999px}.tb i.a{background:var(--away)}.tb i.h{background:var(--home)}
+.gcards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.gcard{background:var(--surface-2);border-radius:var(--r-s);padding:10px 12px}
+.gcard small{display:block;font-size:12px;font-weight:600;color:var(--muted)}
+.gcard div{display:flex;justify-content:space-between;gap:8px;font-family:var(--f-num);font-weight:700;font-size:20px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.gcard .a{color:color-mix(in srgb,var(--away) 70%,var(--ink))}.gcard .h{color:color-mix(in srgb,var(--home) 70%,var(--ink))}
+.dcnt{display:flex;gap:14px;font-size:12px;color:var(--muted)}
+.dcnt b{display:block;font-family:var(--f-num);font-size:20px;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -424,6 +463,38 @@ select{background:var(--surface-2);color:var(--ink);border:1px solid var(--line)
     </div>
 
     <div class="panel card2 ph-live ph-final">
+      <div class="ch"><h3>Court</h3>
+        <div class="seg" id="courtModes"><button data-m="live" aria-pressed="true">Live</button><button data-m="chart" aria-pressed="false">Shot chart</button></div>
+        <button class="info" type="button" aria-label="About the court" data-tip="Live: the ball moves with the game clock and the last 10 shots of this half are marked. The home team attacks the left basket in the first half; teams change sides at half-time (the data does not record the real sides). Shot chart: every shot so far, the away team at the left basket and the home team at the right one. Filled = made, open = missed; free throws are not marked."></button></div>
+      <svg id="court" class="court" viewBox="-1 -1 96 52" role="img" aria-label="Full court: ball movement and shots">
+        <g class="clines">
+          <rect class="cfloor" x="0" y="0" width="94" height="50"/>
+          <rect class="cpaint" x="0" y="17" width="19" height="16"/>
+          <rect class="cpaint" x="75" y="17" width="19" height="16"/>
+          <line x1="47" y1="0" x2="47" y2="50"/>
+          <circle cx="47" cy="25" r="6"/><circle cx="47" cy="25" r="2"/>
+          <path d="M19 19 A6 6 0 0 1 19 31"/><path d="M75 19 A6 6 0 0 0 75 31"/>
+          <path d="M0 3 H14 A23.75 23.75 0 0 1 14 47 H0"/><path d="M94 3 H80 A23.75 23.75 0 0 0 80 47 H94"/>
+          <path d="M5.25 21 A4 4 0 0 1 5.25 29"/><path d="M88.75 21 A4 4 0 0 0 88.75 29"/>
+          <line x1="4" y1="22" x2="4" y2="28"/><line x1="90" y1="22" x2="90" y2="28"/>
+          <circle cx="5.25" cy="25" r="0.75"/><circle cx="88.75" cy="25" r="0.75"/>
+        </g>
+        <g id="shots"></g>
+        <g id="shotFx"></g>
+        <polyline id="ballTrail" class="btrail" points=""/>
+        <ellipse id="ballShadow" class="bshadow" rx="1.05" ry="0.55" cx="-9" cy="-9"/>
+        <circle id="ballHalo" class="bhalo" r="2" cx="-9" cy="-9"/>
+        <circle id="ball" class="ball" r="1" cx="-9" cy="-9"/>
+      </svg>
+      <div class="cends" id="courtEnds"></div>
+      <div class="cfilt hidden" id="chartFilters">
+        <div class="seg" id="chartPer"><button data-p="all" aria-pressed="true">All</button><button data-p="1">Q1</button><button data-p="2">Q2</button><button data-p="3">Q3</button><button data-p="4">Q4</button><button data-p="ot">OT</button></div>
+        <div class="seg" id="chartTeam"><button data-t="both" aria-pressed="true">Both</button><button data-t="away" id="ctAway">Away</button><button data-t="home" id="ctHome">Home</button></div>
+      </div>
+      <div class="zones" id="zones"></div>
+    </div>
+
+    <div class="panel card2 ph-live ph-final">
       <div class="ch"><h3>Score</h3></div>
       <div id="per"></div>
     </div>
@@ -439,6 +510,20 @@ select{background:var(--surface-2);color:var(--ink);border:1px solid var(--line)
       <div id="why"></div>
     </div>
 
+    <div class="panel card2 ph-live ph-final">
+      <div class="ch"><h3>Team stats</h3>
+        <div class="seg" id="statPer"><button data-p="all" aria-pressed="true">All</button><button data-p="1">Q1</button><button data-p="2">Q2</button><button data-p="3">Q3</button><button data-p="4">Q4</button><button data-p="ot">OT</button></div></div>
+      <div class="thead" id="tHead"></div>
+      <div id="tstats"></div>
+    </div>
+
+    <div class="panel card2 ph-live ph-final">
+      <div class="ch"><h3>Score margin</h3><button class="info" type="button" aria-label="About this chart"
+        data-tip="How many points the leading team was ahead through the game: up = home team ahead, down = away team ahead. Best run: the most points a team scored in a row without the other team scoring."></button></div>
+      <div id="marginWrap"></div>
+      <div class="gcards" id="gcards"></div>
+    </div>
+
     <div class="panel card2 ph-pre">
       <div class="ch"><h3>Strength scale</h3><button class="info" type="button" aria-label="About this chart" id="scaleInfo"></button></div>
       <div id="scale"></div>
@@ -451,31 +536,9 @@ select{background:var(--surface-2);color:var(--ink);border:1px solid var(--line)
     </div>
   </div>
 
-  <!-- right: court, plays, data status -->
+  <!-- right: play by play, data status -->
   <div class="rail-r">
-    <div class="panel"><h3>Latest plays</h3>
-      <div class="courtwrap">
-        <svg id="court" class="court" viewBox="-0.5 -5.75 51 48.25" role="img" aria-label="Ball movement and where the latest shots were taken">
-          <g class="clines">
-            <rect class="cfloor" x="0" y="-5.25" width="50" height="47"/>
-            <rect class="cpaint" x="17" y="-5.25" width="16" height="19"/>
-            <path d="M19 13.75 A6 6 0 0 0 31 13.75"/>
-            <path d="M21 0 A4 4 0 0 0 29 0"/>
-            <path d="M3 -5.25 L3 8.95 A23.75 23.75 0 0 0 47 8.95 L47 -5.25"/>
-            <path d="M19 41.75 A6 6 0 0 1 31 41.75"/>
-            <line x1="22" y1="-1.25" x2="28" y2="-1.25"/>
-            <circle cx="25" cy="0" r="0.75"/>
-          </g>
-          <g id="shots"></g>
-          <g id="shotFx"></g>
-          <polyline id="ballTrail" class="btrail" points=""/>
-          <ellipse id="ballShadow" class="bshadow" rx="1.05" ry="0.55" cx="-9" cy="-9"/>
-          <circle id="ballHalo" class="bhalo" r="2" cx="-9" cy="-9"/>
-          <circle id="ball" class="ball" r="1" cx="-9" cy="-9"/>
-        </svg>
-        <p class="courtcap" id="courtCap"></p>
-      </div>
-      <ul class="feedlist" id="feed"></ul></div>
+    <div class="panel"><h3>Play by play</h3><ul class="feedlist" id="feed"></ul></div>
     <div class="panel"><h3>Data status</h3><div class="datapanel" id="data"></div></div>
   </div>
 </div>
@@ -1048,7 +1111,7 @@ function drawRest(g,st){
   el('feed').innerHTML=last.length?last.map(e=>
     `<li><span class="t">${perName(e[4])} ${e[5]}</span><span>${evtr(e[6])}</span><span class="sc">${e[3]}–${e[2]}</span></li>`).join('')
     :'<li><span class="t">—</span><span>Not started</span><span></span></li>';
-  drawCourt(g,st);
+  drawCourt(g,st); drawGameStats(g,st);
 }
 /* ---------- score difference, "why this probability", strength scale ----------
    All read the score-distribution model (ScoreModel): pregame state before the game, the state after the last event
@@ -1133,35 +1196,47 @@ function drawScale(g){
   el('scale').innerHTML=s;
   tip('scaleInfo',`The strength gap before the game, in points. The marker is at the betting line (${side(g,g.sp)}), which includes team strength and home court. The model expects ${side(g,g.mu)}.`);
 }
-/* ---------- court: ball movement and the last 10 shots ----------
-   Position: x 0-50 ft (sideline to sideline), y ft out from the centre of the basket; always relative to the basket
-   being attacked, so when possession changes the new attack enters from half court. The ball path is built from the
-   events: before a shot it comes from passing spots, flies to the basket in an arc (height via ball size and shadow),
-   on a rebound bounces off the rim to the rebounder; on a defensive rebound or turnover it goes back to half court.
-   Shot and rebound locations, times and teams come from the data; passing spots and bounce direction are visual only
-   (picked deterministically from the event order).
-   The ball is drawn every frame from the game clock; a shot marker appears when the ball reaches the basket. */
-const SHOTS_N=10;
+/* ---------- court: full court with ball movement, the last 10 shots and the shot chart ----------
+   Data positions are relative to the basket being attacked ("attack frame"): x 0-50 ft sideline to sideline, y ft out
+   from the centre of that basket. On the full court (94 x 50 ft, viewBox units = ft) every position is drawn at the
+   basket its team attacks at that moment: the home team attacks the left basket in the first half (Q1-Q2) and the
+   right basket from Q3 on (overtime included); the away team the other one. This side choice is visual: the data does
+   not say where each team started.
+   The ball path is built from the events: before a shot it comes from passing spots, flies to the basket in an arc
+   (height via ball size and shadow), on a rebound bounces off the rim to the rebounder; after a defensive rebound or a
+   turnover it travels to half court and the other team's attack continues from there. Shot and rebound locations,
+   times and teams come from the data; passing spots and bounce direction are visual only (picked deterministically
+   from the event order). Every path segment keeps the team whose basket its positions refer to (fr) apart from the
+   team whose colour it shows (team): a defensive rebound is drawn at the shooting team's basket in the rebounder's
+   colour. Two modes: "live" (ball and the last 10 shots of the current half) and "chart" (every shot so far, the away
+   team always at the left basket and the home team at the right one, with period and team filters). */
+const SHOTS_N=10, HALF=1440;
 const WP=[[25,26],[9,20],[41,20],[3,4],[47,4],[17,14],[33,14],[16,25],[34,25]];
 const hr=(k,s)=>{const x=Math.sin(k*12.9898+s*78.233)*43758.5453;return x-Math.floor(x)};
+/* attack-frame position -> court position; attacks left: x along the baseline, y out towards half court */
+const atLeft=(fr,t)=>(fr===1)===(t<HALF);
+const toC=(x,y,left)=>left?[5.25+y,x]:[88.75-y,50-x];
+const toCt=(x,y,fr,t)=>toC(x,y,atLeft(fr,t));
 function buildKf(g){
   const S=[], sh={}, se=[];
   (g.sh||[]).forEach(p=>sh[p[0]]=p);
-  let pos=null, team=-1, live=false, tfree=0, tprev=-1, prevTot=0, lastEnd=-1e9, gap=0, lastKd=0;
+  let pos=null, team=-1, live=false, tfree=0, tprev=-1, prevTot=0, lastEnd=-1e9, gap=0, lastKd=0, midX=null;
   /* segments are added in order; a segment that would start before the previous one ends is shifted forward (the ball never jumps) */
-  const add=(t0,t1,x0,y0,x1,y1,k,tm,peak,hide)=>{
+  const add=(t0,t1,x0,y0,x1,y1,k,tm,peak,hide,fr)=>{
     if(t0<lastEnd){const d=lastEnd-t0;t0+=d;t1+=d}
-    const s={t0,t1:Math.max(t1,t0+0.01),x0,y0,x1,y1,k,team:tm,peak:peak||0,hide:!!hide};
+    const s={t0,t1:Math.max(t1,t0+0.01),x0,y0,x1,y1,k,team:tm,fr:fr===undefined?tm:fr,peak:peak||0,hide:!!hide};
     S.push(s); lastEnd=s.t1; return s;
   };
   const nextT=k=>{for(let j=k+1;j<g.ev.length;j++)if(g.ev[j][8]>=1&&g.ev[j][8]<=5)return g.ev[j][0];return 1e9};
-  const leave=()=>{if(live&&pos){add(tfree,tfree+0.8,pos.x,pos.y,pos.x,41.5,'x',team,0,1);tfree=lastEnd;gap=0.3}live=false;pos=null};
+  /* possession changed: the ball travels to half court in the old team's frame; the new attack starts at the same spot */
+  const toMid=(x,y,t0,t1,col,fr)=>{add(t0,t1,x,y,x,41.5,'m',col,0,0,fr);midX=50-x};
+  const leave=()=>{if(live&&pos){toMid(pos.x,pos.y,tfree,tfree+0.8,team,team);tfree=lastEnd;gap=0.3}live=false;pos=null};
   const approach=(k,tm,tx,ty,te)=>{
     if(live&&pos&&team!==tm)leave();                     /* possession changed without an event */
     let ts,x0,y0;
-    if(!live||!pos){ts=Math.max(tfree+gap,te-20);x0=18+14*hr(k,1);y0=41.5}
+    if(!live||!pos){ts=Math.max(tfree+gap,te-20);x0=midX!==null?midX:18+14*hr(k,1);y0=41.5}
     else{ts=Math.max(tfree,te-24);x0=pos.x;y0=pos.y}
-    ts=Math.min(ts,te);
+    midX=null; ts=Math.min(ts,te);
     const D=te-ts, pts=[[x0,y0]], n=D>16?3:(D>9?2:(D>4?1:0));
     for(let j=0;j<n;j++)pts.push(WP[Math.floor(hr(k,2+j)*WP.length)]);
     pts.push([tx,ty]);
@@ -1174,15 +1249,15 @@ function buildKf(g){
     let te=r[0];
     if(te<=tprev)te=tprev+((kd===2||lastKd===2)?0.9:0.35);   /* events in the same second, one after another */
     tprev=te; if(kd)lastKd=kd;
-    if(kd===6){leave();pos={x:25,y:41.75};team=tm;live=tm>=0;tfree=te;gap=0;if(live)add(te,te,25,41.75,25,41.75,'m',tm);return}
+    if(kd===6){leave();midX=null;pos={x:25,y:41.75};team=tm;live=tm>=0;tfree=te;gap=0;if(live)add(te,te,25,41.75,25,41.75,'m',tm);return}
     if(kd===7){if(live&&pos)add(Math.max(tfree,te),Math.max(tfree,te)+0.6,pos.x,pos.y,pos.x,pos.y,'x',team,0,1);
-      live=false;pos=null;tfree=lastEnd;gap=0;return}
+      live=false;pos=null;midX=null;tfree=lastEnd;gap=0;return}
     if(kd===1&&sh[k]){
       const p=sh[k], x=p[1], y=Math.min(p[2],41);
       approach(k,tm,x,y,te);
       const d=Math.hypot(x-25,y), f=add(te,te+0.35+d/28,x,y,25,0.4,'f',tm,0.6+d/40); f.sh=p;
-      se.push([f.t1,p]);
-      if(p[4]){add(f.t1,f.t1+0.35,25,0.4,25,-0.8,'x',tm,0,1);live=false;team=1-tm;pos=null;tfree=lastEnd;gap=2.5}
+      se.push([f.t1,p,f.t0]);
+      if(p[4]){add(f.t1,f.t1+0.35,25,0.4,25,-0.8,'x',tm,0,1);live=false;team=1-tm;pos=null;midX=null;tfree=lastEnd;gap=2.5}
       else{pos={x:25,y:0.4};tfree=f.t1}
       return;
     }
@@ -1191,16 +1266,18 @@ function buildKf(g){
       const fromLine=!(live&&pos&&team===tm);
       add(Math.max(tfree,te-0.5),te,fromLine?25:pos.x,fromLine?13.75:pos.y,25,13.75,'m',tm);
       const f=add(te,te+0.3,25,13.75,25,0.4,'f',tm,0.5); f.ft=1; f.made=scored;
-      if(scored){add(f.t1,f.t1+0.2,25,0.4,25,-0.8,'x',tm,0,1);live=false;team=1-tm;pos=null;tfree=lastEnd;gap=2.5}
+      if(scored){add(f.t1,f.t1+0.2,25,0.4,25,-0.8,'x',tm,0,1);live=false;team=1-tm;pos=null;midX=null;tfree=lastEnd;gap=2.5}
       else{pos={x:25,y:0.4};team=tm;live=true;tfree=f.t1}
       return;
     }
     if((kd===3||kd===4)&&tm>=0){
+      /* the rebound happens at the basket of the team that shot: that team's frame */
+      const fr=kd===3?tm:(team>=0?team:1-tm);
       const th=(hr(k,5)-0.5)*2.6, rr=3+6*hr(k,6), x=25+rr*Math.sin(th), y=Math.max(0.5,1+rr*Math.cos(th));
-      add(Math.max(tfree,te-0.8),te,pos?pos.x:25,pos?pos.y:0.4,x,y,'m',tm);
+      add(Math.max(tfree,te-0.8),te,pos?pos.x:25,pos?pos.y:0.4,x,y,'m',tm,0,0,fr);
       if(kd===3){pos={x,y};team=tm;live=true;tfree=lastEnd}
       else{const tx=Math.min(te+2.4,Math.max(te+0.6,te+(nextT(k)-te)*0.45));
-        add(te+0.15,tx,x,y,x+(25-x)*0.3,41.5,'x',tm,0,1);team=tm;live=false;pos=null;tfree=lastEnd;gap=0.3}
+        toMid(x,y,te+0.15,tx,tm,fr);team=tm;live=false;pos=null;tfree=lastEnd;gap=0.3}
       return;
     }
     if(kd===5&&tm>=0){
@@ -1209,7 +1286,7 @@ function buildKf(g){
       if(live&&pos)add(Math.max(tfree,te-1.5),te,pos.x,pos.y,w[0],w[1],'m',tm);
       else add(Math.max(tfree+gap,te-3),te,18+14*hr(k,1),41.5,w[0],w[1],'m',tm);
       const tx=Math.min(te+2,Math.max(te+0.5,te+(nextT(k)-te)*0.45));
-      add(te+0.1,tx,w[0],w[1],w[0],41.5,'x',1-tm,0,1);
+      toMid(w[0],w[1],te+0.1,tx,1-tm,tm);
       team=1-tm;live=false;pos=null;tfree=lastEnd;gap=0.3;return;
     }
   });
@@ -1219,29 +1296,30 @@ function ballAt(S,tau){
   let lo=0,hi=S.length-1,i=-1;
   while(lo<=hi){const m=(lo+hi)>>1; if(S[m].t0<=tau){i=m;lo=m+1}else hi=m-1}
   if(i<0)return null;
-  const s=S[i];
-  if(tau>=s.t1)return s.hide?null:{x:s.x1,y:s.y1,h:0,team:s.team,o:1};
+  const s=S[i], base={team:s.team,fr:s.fr,t:s.t0};
+  if(tau>=s.t1)return s.hide?null:{...base,x:s.x1,y:s.y1,h:0,o:1};
   const u=(tau-s.t0)/(s.t1-s.t0);
-  if(s.k==='f')return {x:s.x0+(s.x1-s.x0)*u,y:s.y0+(s.y1-s.y0)*u,h:4*u*(1-u)*s.peak,team:s.team,o:1,fl:1};
+  if(s.k==='f')return {...base,x:s.x0+(s.x1-s.x0)*u,y:s.y0+(s.y1-s.y0)*u,h:4*u*(1-u)*s.peak,o:1,fl:1};
   const e=u*u*(3-2*u);
-  return {x:s.x0+(s.x1-s.x0)*e,y:s.y0+(s.y1-s.y0)*e,h:0,team:s.team,o:s.k==='x'?1-u:1};
+  return {...base,x:s.x0+(s.x1-s.x0)*e,y:s.y0+(s.y1-s.y0)*e,h:0,o:s.k==='x'?1-u:1};
 }
 const teamCol=t=>t===1?'var(--home)':t===0?'var(--away)':'var(--muted)';
 /* is the shot a three: for made shots the points in the source, for misses the location (23.75 ft arc, 22 ft in the corner) */
 const isThree=p=>{const d=Math.hypot(p[1]-25,p[2]);return p[4]?p[5]===3:(d>=23.6||(Math.abs(p[1]-25)>=21.9&&p[2]<=8.95))};
 function shotFx(s,phase){
-  const L=el('shotFx'), col=teamCol(s.team);
+  const L=el('shotFx'), col=teamCol(s.team), left=atLeft(s.fr,s.t0);
+  const [x0,y0]=toC(s.x0,s.y0,left), [x1,y1]=toC(s.x1,s.y1,left);
   if(phase==='start'){
-    const mx=(s.x0+s.x1)/2, my=(s.y0+s.y1)/2-3.2*s.peak;
-    const lab=s.ft?'free throw':(isThree(s.sh)?'shot · 3PT':'shot · 2PT');
-    const ly=s.y0+3.7>41.5?s.y0-2.8:s.y0+3.7;
-    L.innerHTML=`<path class="fx-arc" d="M${s.x0} ${s.y0} Q${mx.toFixed(2)} ${my.toFixed(2)} ${s.x1} ${s.y1}" stroke="${col}"/>`
-      +`<circle class="fx-burst" cx="${s.x0}" cy="${s.y0}" r="1.3" stroke="${col}"/>`
-      +`<text class="fx-lab" x="${s.x0}" y="${ly}" text-anchor="middle">${lab}</text>`;
+    const mx=(x0+x1)/2, my=(y0+y1)/2-3.2*s.peak;
+    const lab=s.ft?'free throw':(isThree(s.sh)?'3PT':'2PT');
+    const ly=y0-2.8<0?y0+3.7:y0-2.8;
+    L.innerHTML=`<path class="fx-arc" d="M${x0.toFixed(2)} ${y0.toFixed(2)} Q${mx.toFixed(2)} ${my.toFixed(2)} ${x1.toFixed(2)} ${y1.toFixed(2)}" stroke="${col}"/>`
+      +`<circle class="fx-burst" cx="${x0.toFixed(2)}" cy="${y0.toFixed(2)}" r="1.3" stroke="${col}"/>`
+      +`<text class="fx-lab" x="${x0.toFixed(2)}" y="${ly.toFixed(2)}" text-anchor="middle">${lab}</text>`;
   }else{
-    const made=s.ft?s.made:s.sh[4]===1;
-    L.insertAdjacentHTML('beforeend',`<circle class="fx-rim" cx="25" cy="0" r="1.2" stroke="${made?col:'var(--muted)'}"/>`
-      +(s.ft?`<text class="fx-lab" x="25" y="-2.3" text-anchor="middle">${made?'+1':'miss'}</text>`:''));
+    const made=s.ft?s.made:s.sh[4]===1, [rx,ry]=toC(25,0,left);
+    L.insertAdjacentHTML('beforeend',`<circle class="fx-rim" cx="${rx}" cy="${ry}" r="1.2" stroke="${made?col:'var(--muted)'}"/>`
+      +(s.ft?`<text class="fx-lab" x="${rx}" y="${ry-2.3}" text-anchor="middle">${made?'+1':'miss'}</text>`:''));
   }
   clearTimeout(L._t); L._t=setTimeout(()=>{L.textContent=''},1600);
 }
@@ -1256,59 +1334,183 @@ function fxCheck(g,tau){
   let ended=null; for(let i=Math.max(0,lo-3);i<F.length&&F[i].t0<=tau;i++)if(F[i].t1>lt&&F[i].t1<=tau)ended=F[i];
   if(ended)shotFx(ended,'end');
 }
+let courtMode='live', chartPer='all', chartTeam='both';
+const ballEls=()=>['ball','ballShadow','ballTrail','ballHalo'].map(el);
+function hideBall(){const [B,Sd,Tr,Hl]=ballEls();B.style.display=Sd.style.display=Tr.style.display='none';Hl.style.opacity=0}
 function animCourt(){
-  const g=G[sel], B=el('ball'), Sd=el('ballShadow'), Tr=el('ballTrail');
-  const tau=T-g.tip, dur=g.ev[g.ev.length-1][0];
-  const hide=()=>{B.style.display=Sd.style.display=Tr.style.display='none';el('ballHalo').style.opacity=0};
-  if(!g.sh||tau<=0||tau>=dur)return hide();
+  const g=G[sel], st=ST[sel];
+  if(courtMode!=='live'||st.s!=='live'||!g.sh)return hideBall();
+  const [B,Sd,Tr,Hl]=ballEls(), tau=T-g.tip, dur=g.ev[g.ev.length-1][0];
+  if(tau<=0||tau>=dur)return hideBall();
   if(!g._kf)buildKf(g);
   fxCheck(g,tau);
   const b=ballAt(g._kf,tau);
-  const Hl=el('ballHalo');
-  if(!b||b.o<=0.02){Hl.style.opacity=0;return hide()}
-  const col=teamCol(b.team), lift=1.6*b.h;
+  if(!b||b.o<=0.02)return hideBall();
+  const col=teamCol(b.team), lift=1.6*b.h, [cx,cy]=toCt(b.x,b.y,b.fr,b.t);
   B.style.display=Sd.style.display=Tr.style.display='';
-  B.setAttribute('cx',b.x.toFixed(2)); B.setAttribute('cy',(b.y-lift).toFixed(2)); B.setAttribute('r',(0.95+0.75*b.h).toFixed(2));
+  B.setAttribute('cx',cx.toFixed(2)); B.setAttribute('cy',(cy-lift).toFixed(2)); B.setAttribute('r',(0.95+0.75*b.h).toFixed(2));
   B.style.fill=col; B.style.opacity=b.o;
-  Sd.setAttribute('cx',b.x.toFixed(2)); Sd.setAttribute('cy',(b.y+0.4).toFixed(2)); Sd.style.opacity=(0.3*b.o*(1-0.5*b.h)).toFixed(2);
-  Hl.setAttribute('cx',b.x.toFixed(2)); Hl.setAttribute('cy',(b.y-lift).toFixed(2)); Hl.setAttribute('r',(2.1+0.9*b.h).toFixed(2));
+  Sd.setAttribute('cx',cx.toFixed(2)); Sd.setAttribute('cy',(cy+0.4).toFixed(2)); Sd.style.opacity=(0.3*b.o*(1-0.5*b.h)).toFixed(2);
+  Hl.setAttribute('cx',cx.toFixed(2)); Hl.setAttribute('cy',(cy-lift).toFixed(2)); Hl.setAttribute('r',(2.1+0.9*b.h).toFixed(2));
   Hl.style.fill=col; Hl.style.opacity=b.fl?0.28:0;
   let pts='';
-  for(let j=6;j>=0;j--){const q=ballAt(g._kf,tau-j*0.15); if(q&&q.o>0.05&&q.team===b.team)pts+=`${q.x.toFixed(2)},${(q.y-1.6*q.h).toFixed(2)} `}
+  for(let j=6;j>=0;j--){const q=ballAt(g._kf,tau-j*0.15);
+    if(q&&q.o>0.05&&q.team===b.team){const [qx,qy]=toCt(q.x,q.y,q.fr,q.t);pts+=`${qx.toFixed(2)},${(qy-1.6*q.h).toFixed(2)} `}}
   Tr.setAttribute('points',pts); Tr.style.stroke=col; Tr.style.opacity=(0.4*b.o).toFixed(2);
 }
-let courtSig='';
+/* one shot marker; newest: pulse and points label */
+function shotMark(g,p,cx,cy,op,newest){
+  const col=teamCol(p[3]), e=g.ev[p[0]], r=newest?1.35:1.1, x=cx.toFixed(2), y=cy.toFixed(2), ly=(cy-2.1<0.5?cy+3.4:cy-2.1).toFixed(2);
+  const tip=`${perName(e[4])} ${e[5]} · ${p[3]?g.home:g.away} · ${p[4]?p[5]+' pts':'missed'}`;
+  let s='';
+  if(newest)s+=`<circle class="pulse" cx="${x}" cy="${y}" r="1.2" stroke="${col}"/>`;
+  s+=p[4]?`<circle class="s-made" cx="${x}" cy="${y}" r="${r}" fill="${col}" opacity="${op}"/>`
+         :`<circle class="s-miss" cx="${x}" cy="${y}" r="${r-0.2}" stroke="${col}" opacity="${op}"/>`;
+  if(newest)s+=`<text class="lastlab" x="${x}" y="${ly}" text-anchor="middle">${p[4]?'+'+p[5]:'miss'}</text>`;
+  return s+`<circle class="hit" cx="${x}" cy="${y}" r="2.2"><title>${tip}</title></circle>`;
+}
+let courtSig='', courtGame=-1;
 function drawCourt(g,st){
-  const cap=el('courtCap'), G0=el('shots');
-  if(!g.sh){if(courtSig!=='none'+sel){courtSig='none'+sel;G0.textContent='';cap.textContent='No shot locations for this game.'}return}
+  const G0=el('shots'), fin=st.s==='final';
+  /* a new game starts with the live view and no filters */
+  if(g.id!==courtGame){courtGame=g.id;courtMode='live';chartPer='all';chartTeam='both';statPer='all'}
+  if(fin)courtMode='chart';
+  el('courtModes').classList.toggle('hidden',fin||st.s==='pre');
+  el('courtModes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===courtMode));
+  el('chartFilters').classList.toggle('hidden',courtMode!=='chart');
+  el('ctAway').textContent=g.away; el('ctHome').textContent=g.home;
+  el('chartPer').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.p===chartPer);if(b.dataset.p==='ot')b.hidden=!g.ot});
+  el('chartTeam').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===chartTeam));
+  if(!g.sh){if(courtSig!=='none'+sel){courtSig='none'+sel;G0.textContent='';el('courtEnds').textContent=''}return}
   if(!g._kf)buildKf(g);
-  const tau=st.s==='final'?1e9:st.s==='pre'?-1:T-g.tip;
+  const tau=fin?1e9:st.s==='pre'?-1:T-g.tip;
   let lo=0,hi=g._se.length;                                /* number of shots that have reached the basket */
   while(lo<hi){const m=(lo+hi)>>1; if(g._se[m][0]<=tau)lo=m+1; else hi=m}
-  const sig=sel+':'+lo;
-  animCourt();
+  const sig=[sel,lo,courtMode,chartPer,chartTeam,tau<HALF].join('|');
+  animCourt(); drawShotZones(g,st);
   if(sig===courtSig)return;
   courtSig=sig;
-  const vis=g._se.slice(Math.max(0,lo-SHOTS_N),lo).map(q=>q[1]);
+  const ends=el('courtEnds');
   let s='';
-  vis.forEach((p,i)=>{
-    const newest=i===vis.length-1, op=(0.35+0.65*(i+1)/vis.length).toFixed(2);
-    const col=teamCol(p[3]), e=g.ev[p[0]];
-    const x=p[1], y=Math.min(p[2],41);
-    const tip=`${perName(e[4])} ${e[5]} · ${p[3]?g.home:g.away} · ${p[4]?p[5]+' pts':'missed'}`;
-    if(newest)s+=`<circle class="pulse" cx="${x}" cy="${y}" r="1.2" stroke="${col}"/>`;
-    s+=p[4]?`<circle class="s-made" cx="${x}" cy="${y}" r="${newest?1.35:1.1}" fill="${col}" opacity="${op}"/>`
-           :`<circle class="s-miss" cx="${x}" cy="${y}" r="${newest?1.15:0.95}" stroke="${col}" opacity="${op}"/>`;
-    if(newest)s+=`<text class="lastlab" x="${x}" y="${y-2.1<-4.3?y+3.4:y-2.1}" text-anchor="middle">${p[4]?'+'+p[5]:'miss'}</text>`;
-    s+=`<circle class="hit" cx="${x}" cy="${y}" r="2.2"><title>${tip}</title></circle>`;
-  });
+  if(courtMode==='live'){
+    hideBall();
+    const firstHalf=tau<HALF, homeLeft=firstHalf;
+    /* the last 10 shots of the current half: after half-time the teams change sides and the court starts empty */
+    const vis=g._se.slice(0,lo).filter(q=>(g.ev[q[1][0]][4]<=2)===firstHalf).slice(-SHOTS_N);
+    vis.forEach((q,i)=>{const p=q[1], [x,y]=toCt(p[1],Math.min(p[2],41),p[3],q[2]);
+      s+=shotMark(g,p,x,y,(0.35+0.65*(i+1)/vis.length).toFixed(2),i===vis.length-1)});
+    ends.innerHTML=`<span><b class="${homeLeft?'h':'a'}"></b>${homeLeft?g.home:g.away} attack ◀</span>`
+      +`<span class="lg"><i class="mk"></i>made <i class="mk o"></i>missed</span>`
+      +`<span>▶ ${homeLeft?g.away:g.home} attack<b class="${homeLeft?'a':'h'}"></b></span>`;
+  }else{
+    /* shot chart: every shot so far, away team at the left basket, home team at the right basket */
+    const vis=g._se.slice(0,lo).filter(q=>{const p=q[1], pe=g.ev[p[0]][4];
+      return (chartPer==='all'||(chartPer==='ot'?pe>4:pe===+chartPer))&&(chartTeam==='both'||(chartTeam==='home')===(p[3]===1))});
+    vis.forEach(q=>{const p=q[1], [x,y]=toC(p[1],Math.min(p[2],41),p[3]!==1);
+      s+=shotMark(g,p,x,y,'0.9',false)});
+    ends.innerHTML=`<span><b class="a"></b>${g.away} ◀</span><span class="lg"><i class="mk"></i>made <i class="mk o"></i>missed · ${vis.length} shots</span><span>▶ ${g.home}<b class="h"></b></span>`;
+  }
   G0.innerHTML=s;
-  cap.innerHTML=(lo
-    ?`Last ${vis.length} shots. <span class="sw" style="background:var(--away)"></span>${g.away} `
-     +`<span class="sw" style="background:var(--home)"></span>${g.home} · filled: made, `
-     +`<span class="sw o"></span>open: missed. Free throws are not marked.`
-    :'No shots yet.')
-    +(g.syn?' Shot locations in this game were generated too (from the shot distribution of the 2022 training season).':' The ball moves between shot and rebound locations; passing spots are visual only.');
+}
+/* ---------- stats view: team stats, shot zones, score margin and game cards ----------
+   Everything is counted from the events that have arrived (index < st.k), so the numbers grow with the replay.
+   Field goals come from the located shots (every field-goal attempt of these games has a location); free throws,
+   rebounds and turnovers from the event classes of build_day_data.py; fouls from the event texts. */
+let statPer='all';
+const perOk=(pe,f)=>f==='all'||(f==='ot'?pe>4:pe===+f);
+const inPaint=p=>Math.abs(p[1]-25)<=8&&p[2]<=13.75;
+function teamStats(g,k,f){
+  const z=()=>({fgm:0,fga:0,tpm:0,tpa:0,ftm:0,fta:0,oreb:0,dreb:0,tov:0,pf:0}), S=[z(),z()];   /* [away, home] */
+  (g.sh||[]).forEach(p=>{if(p[0]>=k||!perOk(g.ev[p[0]][4],f))return;
+    const s=S[p[3]]; s.fga++; if(p[4])s.fgm++; if(isThree(p)){s.tpa++; if(p[4])s.tpm++}});
+  let prev=0;
+  for(let i=0;i<k;i++){const e=g.ev[i], tot=e[2]+e[3], tm=e[7], kd=e[8];
+    if(tm>=0&&perOk(e[4],f)){const s=S[tm];
+      if(kd===2){s.fta++; if(tot>prev)s.ftm++}
+      else if(kd===3)s.oreb++; else if(kd===4)s.dreb++; else if(kd===5)s.tov++;
+      else if(kd===0&&/foul/i.test(TYPES[e[6]]))s.pf++;}
+    prev=tot;}
+  return S;
+}
+function drawTeamStats(g,st){
+  const S=teamStats(g,st.k,statPer), [A,H]=S;
+  el('tHead').innerHTML=`<span><i class="a"></i>${g.away}</span><span><i class="h"></i>${g.home}</span>`;
+  const rows=[['Field goals','fgm','fga'],['3-pointers','tpm','tpa'],['Free throws','ftm','fta'],
+              ['Off. rebounds','oreb'],['Def. rebounds','dreb'],['Turnovers','tov'],['Fouls','pf']];
+  el('tstats').innerHTML=rows.map(([lab,m,a])=>{
+    let va,vh,wa,wh;
+    if(a){va=`${A[m]}/${A[a]}`;vh=`${H[m]}/${H[a]}`;wa=A[a]?A[m]/A[a]:0;wh=H[a]?H[m]/H[a]:0}
+    else{va=A[m];vh=H[m];const t=A[m]+H[m];wa=t?A[m]/t:0;wh=t?H[m]/t:0}
+    return `<div class="trow"><span class="v">${va}</span><div class="tb l"><i class="a" style="width:${(wa*100).toFixed(1)}%"></i></div>`
+      +`<span class="k">${lab}${a?`<small>${A[a]?Math.round(wa*100):0}% · ${H[a]?Math.round(wh*100):0}%</small>`:''}</span>`
+      +`<div class="tb"><i class="h" style="width:${(wh*100).toFixed(1)}%"></i></div><span class="v r">${vh}</span></div>`}).join('');
+  el('statPer').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.p===statPer);
+    if(b.dataset.p==='ot')b.hidden=!(st.pe>4)});
+}
+/* shooting by zone for the shots in the chart (same filters) */
+function drawShotZones(g,st){
+  const box=el('zones');
+  if(courtMode!=='chart'||!g.sh){box.textContent='';return}
+  const z=[[0,0,0,0],[0,0,0,0],[0,0,0,0]];          /* paint, mid-range, 3PT: [away made, away att, home made, home att] */
+  g.sh.forEach(p=>{if(p[0]>=st.k||!perOk(g.ev[p[0]][4],chartPer))return;
+    const r=z[isThree(p)?2:inPaint(p)?0:1], o=p[3]?2:0; r[o+1]++; if(p[4])r[o]++});
+  const pc=(m,a)=>a?Math.round(m/a*100)+'%':'–';
+  box.innerHTML=['Paint','Mid-range','3PT'].map((n,i)=>{const r=z[i];
+    return `<div><small>${n}</small><div class="zv"><span class="a">${chartTeam!=='home'?pc(r[0],r[1]):''}</span>`
+      +`<span class="h">${chartTeam!=='away'?pc(r[2],r[3]):''}</span></div></div>`}).join('');
+}
+/* score margin through the game: up = home ahead, down = away ahead */
+function drawMargin(g,st){
+  const W=1000,H=170,PL=72,PR=10,PT=10,PB=22, tot=g.ev[g.ev.length-1][0], maxT=Math.max(2880,tot);
+  let mx=5; for(let i=0;i<st.k;i++)mx=Math.max(mx,Math.abs(g.ev[i][2]-g.ev[i][3]));
+  mx=Math.ceil(mx/10)*10;
+  const X=t=>PL+(W-PL-PR)*t/maxT, Y=m=>PT+(H-PT-PB)*(0.5-m/(2*mx)), y0=Y(0);
+  let d=`M${X(0)} ${y0}`, prev=0;
+  for(let i=0;i<st.k;i++){const e=g.ev[i], m=e[2]-e[3]; d+=` L${X(e[0]).toFixed(1)} ${Y(prev).toFixed(1)} L${X(e[0]).toFixed(1)} ${Y(m).toFixed(1)}`; prev=m}
+  const tEnd=st.s==='final'?tot:st.k?Math.max(st.el,g.ev[st.k-1][0]):0;
+  d+=` L${X(tEnd).toFixed(1)} ${Y(prev).toFixed(1)} L${X(tEnd).toFixed(1)} ${y0} Z`;
+  let s=`<svg class="curve" viewBox="0 0 ${W} ${H}" role="img" aria-label="Score margin through the game">`
+    +`<defs><clipPath id="mUp"><rect x="0" y="0" width="${W}" height="${y0}"/></clipPath><clipPath id="mDn"><rect x="0" y="${y0}" width="${W}" height="${H}"/></clipPath></defs>`;
+  [mx,mx/2,-mx/2,-mx].forEach(v=>{s+=`<line x1="${PL}" x2="${W-PR}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)" vector-effect="non-scaling-stroke"/>`
+    +`<text x="${PL-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--muted)">${v>0?g.home:g.away} +${Math.abs(v)}</text>`});
+  const nper=maxT>2880?4+Math.ceil((maxT-2880)/300):4; let t0=0;
+  for(let p=1;p<=nper;p++){const t1=Math.min(p<=4?p*720:2880+(p-4)*300,maxT);
+    if(p>1)s+=`<line x1="${X(t0)}" x2="${X(t0)}" y1="${PT}" y2="${H-PB}" stroke="var(--axis)" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>`;
+    s+=`<text x="${X((t0+t1)/2)}" y="${H-PB+16}" text-anchor="middle" font-size="12" fill="var(--muted)">${perName(p)}</text>`; t0=t1}
+  s+=`<path d="${d}" fill="var(--home)" opacity=".75" clip-path="url(#mUp)"/><path d="${d}" fill="var(--away)" opacity=".75" clip-path="url(#mDn)"/>`
+    +`<line x1="${PL}" x2="${W-PR}" y1="${y0}" y2="${y0}" stroke="var(--axis)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`;
+  el('marginWrap').innerHTML=s;
+}
+/* lead changes, biggest lead, time in front and longest unanswered run, up to the current moment */
+function gameCards(g,st){
+  const lead=[0,0], front=[0,0], run=[0,0]; let changes=0, leader=0, curTeam=-1, cur=0, prevA=0, prevH=0;
+  const tEnd=st.s==='final'?g.ev[g.ev.length-1][0]:st.el;
+  for(let i=0;i<st.k;i++){const e=g.ev[i], m=e[2]-e[3];
+    const next=i+1<st.k?g.ev[i+1][0]:Math.max(tEnd,e[0]);
+    if(m>0)front[1]+=next-e[0]; else if(m<0)front[0]+=next-e[0];
+    if(m>0)lead[1]=Math.max(lead[1],m); if(m<0)lead[0]=Math.max(lead[0],-m);
+    const L=Math.sign(m); if(L!==0){if(leader!==0&&L!==leader)changes++; leader=L}
+    const dh=e[2]-prevH, da=e[3]-prevA;
+    if(dh>0&&da===0){cur=curTeam===1?cur+dh:dh;curTeam=1;run[1]=Math.max(run[1],cur)}
+    else if(da>0&&dh===0){cur=curTeam===0?cur+da:da;curTeam=0;run[0]=Math.max(run[0],cur)}
+    else if(da>0&&dh>0){curTeam=-1;cur=0}
+    prevH=e[2]; prevA=e[3];}
+  return {changes,lead,front,run};
+}
+function drawGameCards(g,st){
+  const c=gameCards(g,st), two=(a,h)=>`<span class="a">${g.away} ${a}</span><span class="h">${g.home} ${h}</span>`;
+  const mm=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+  el('gcards').innerHTML=`<div class="gcard"><small>Lead changes</small><div><span>${c.changes}</span></div></div>`
+    +`<div class="gcard"><small>Biggest lead</small><div>${two(c.lead[0],c.lead[1])}</div></div>`
+    +`<div class="gcard"><small>Time in front</small><div>${two(mm(c.front[0]),mm(c.front[1]))}</div></div>`
+    +`<div class="gcard"><small>Best run</small><div>${two(c.run[0]+'–0',c.run[1]+'–0')}</div></div>`;
+}
+let gsSig='';
+function drawGameStats(g,st){
+  if(st.s==='pre')return;
+  /* redrawn when an event arrives, the period filter or the theme changes (time in front also grows between events) */
+  const sig=[sel,st.k,st.s,statPer,isDark(),Math.floor(st.el/5)].join('|'); if(sig===gsSig)return; gsSig=sig;
+  drawTeamStats(g,st); drawMargin(g,st); drawGameCards(g,st);
 }
 /* ---------- accuracy ---------- */
 /* ACC is written by app/demo/build_page.py from results/baseline_report.txt and results/season_type_report.txt.
@@ -1395,9 +1597,9 @@ function drawTime(){
 }
 /* the data panel is built once: its links are not recreated every frame */
 function buildData(){
-  el('data').innerHTML=`<div class="st"><i></i><span id="dSt"></span></div><span id="dTxt"></span>
+  el('data').innerHTML=`<div class="st"><i></i><span id="dSt"></span></div><div class="dcnt" id="dTxt"></div>
        <span class="lastw" id="dLast" hidden></span>
-       <small>Rules, counters and the feed test are in the <a href="#" class="linkbtn" id="toModel">Model view</a>.</small>`;
+       <small><a href="#" class="linkbtn" id="toModel">Feed checks →</a></small>`;
   el('toModel').onclick=e=>{e.preventDefault();view('model')};
 }
 const evTime=it=>perShort(it.t!==undefined?it.t:it.e[0]);
@@ -1408,10 +1610,10 @@ function updateData(){
   const fs=feedState(sel),L=fs.k?fs.L[fs.k-1]:null,g=G[sel];
   el('data').className='datapanel'+(fs.s==='warn'?' warn':fs.s==='bad'?' bad':'');
   el('dSt').textContent=FS_TXT[fs.s];
-  el('dTxt').textContent=!L?'No events yet.'
-    :`${fmt(L.acc)} events processed, ${fmt(L.rej)} skipped, ${fmt(L.miss)} not received.`+(fs.s==='bad'?` No new data for ${f0(fs.age)} seconds; the probability shown may be out of date.`:'');
+  const c=(v,k)=>`<span><b>${L?fmt(v):0}</b>${k}</span>`;
+  el('dTxt').innerHTML=c(L&&L.acc,'accepted')+c(L&&L.rej,'skipped')+c(L&&L.miss,'missing');
   const last=fs.items[fs.items.length-1];
-  el('dLast').hidden=!(last&&fs.s!=='ok'); if(last)el('dLast').textContent='Latest warning: '+last.m;
+  el('dLast').hidden=!(last&&fs.s!=='ok'); if(last)el('dLast').textContent=last.m;
   /* Model view */
   const sb=el('fsSt'); sb.className='fs-st'+(fs.s==='warn'?' warn':fs.s==='bad'?' bad':''); sb.querySelector('span').textContent=FS_TXT[fs.s];
   el('fsGame').textContent=`Game: ${g.away} @ ${g.home}${g.syn?' (generated game)':''}, day time ${hhmm(T)}. Test: `
@@ -1540,6 +1742,10 @@ function view(v){
   window.scrollTo(0,0);
 }
 el('navG').onclick=()=>view('games'); el('navM').onclick=()=>view('stats'); el('navD').onclick=()=>view('model');
+/* segmented controls of the stats view */
+const segClick=(id,attr,set)=>{el(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset[attr]);courtSig='';drawMatch()}};
+segClick('courtModes','m',v=>{courtMode=v}); segClick('chartPer','p',v=>{chartPer=v}); segClick('chartTeam','t',v=>{chartTeam=v});
+segClick('statPer','p',v=>{statPer=v});
 el('fxFilters').onclick=e=>{const b=e.target.closest('button');if(!b)return;fxFilt=b.dataset.f;fxSig='';drawFixtures()};
 el('theme').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';paintRows();paintFixtures();draw()};
 el('filters').onclick=e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;sig='';

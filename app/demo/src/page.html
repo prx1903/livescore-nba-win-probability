@@ -80,6 +80,38 @@
     </div>
 
     <div class="panel card2 ph-live ph-final">
+      <div class="ch"><h3>Court</h3>
+        <div class="seg" id="courtModes"><button data-m="live" aria-pressed="true">Live</button><button data-m="chart" aria-pressed="false">Shot chart</button></div>
+        <button class="info" type="button" aria-label="About the court" data-tip="Live: the ball moves with the game clock and the last 10 shots of this half are marked. The home team attacks the left basket in the first half; teams change sides at half-time (the data does not record the real sides). Shot chart: every shot so far, the away team at the left basket and the home team at the right one. Filled = made, open = missed; free throws are not marked."></button></div>
+      <svg id="court" class="court" viewBox="-1 -1 96 52" role="img" aria-label="Full court: ball movement and shots">
+        <g class="clines">
+          <rect class="cfloor" x="0" y="0" width="94" height="50"/>
+          <rect class="cpaint" x="0" y="17" width="19" height="16"/>
+          <rect class="cpaint" x="75" y="17" width="19" height="16"/>
+          <line x1="47" y1="0" x2="47" y2="50"/>
+          <circle cx="47" cy="25" r="6"/><circle cx="47" cy="25" r="2"/>
+          <path d="M19 19 A6 6 0 0 1 19 31"/><path d="M75 19 A6 6 0 0 0 75 31"/>
+          <path d="M0 3 H14 A23.75 23.75 0 0 1 14 47 H0"/><path d="M94 3 H80 A23.75 23.75 0 0 0 80 47 H94"/>
+          <path d="M5.25 21 A4 4 0 0 1 5.25 29"/><path d="M88.75 21 A4 4 0 0 0 88.75 29"/>
+          <line x1="4" y1="22" x2="4" y2="28"/><line x1="90" y1="22" x2="90" y2="28"/>
+          <circle cx="5.25" cy="25" r="0.75"/><circle cx="88.75" cy="25" r="0.75"/>
+        </g>
+        <g id="shots"></g>
+        <g id="shotFx"></g>
+        <polyline id="ballTrail" class="btrail" points=""/>
+        <ellipse id="ballShadow" class="bshadow" rx="1.05" ry="0.55" cx="-9" cy="-9"/>
+        <circle id="ballHalo" class="bhalo" r="2" cx="-9" cy="-9"/>
+        <circle id="ball" class="ball" r="1" cx="-9" cy="-9"/>
+      </svg>
+      <div class="cends" id="courtEnds"></div>
+      <div class="cfilt hidden" id="chartFilters">
+        <div class="seg" id="chartPer"><button data-p="all" aria-pressed="true">All</button><button data-p="1">Q1</button><button data-p="2">Q2</button><button data-p="3">Q3</button><button data-p="4">Q4</button><button data-p="ot">OT</button></div>
+        <div class="seg" id="chartTeam"><button data-t="both" aria-pressed="true">Both</button><button data-t="away" id="ctAway">Away</button><button data-t="home" id="ctHome">Home</button></div>
+      </div>
+      <div class="zones" id="zones"></div>
+    </div>
+
+    <div class="panel card2 ph-live ph-final">
       <div class="ch"><h3>Score</h3></div>
       <div id="per"></div>
     </div>
@@ -95,6 +127,20 @@
       <div id="why"></div>
     </div>
 
+    <div class="panel card2 ph-live ph-final">
+      <div class="ch"><h3>Team stats</h3>
+        <div class="seg" id="statPer"><button data-p="all" aria-pressed="true">All</button><button data-p="1">Q1</button><button data-p="2">Q2</button><button data-p="3">Q3</button><button data-p="4">Q4</button><button data-p="ot">OT</button></div></div>
+      <div class="thead" id="tHead"></div>
+      <div id="tstats"></div>
+    </div>
+
+    <div class="panel card2 ph-live ph-final">
+      <div class="ch"><h3>Score margin</h3><button class="info" type="button" aria-label="About this chart"
+        data-tip="How many points the leading team was ahead through the game: up = home team ahead, down = away team ahead. Best run: the most points a team scored in a row without the other team scoring."></button></div>
+      <div id="marginWrap"></div>
+      <div class="gcards" id="gcards"></div>
+    </div>
+
     <div class="panel card2 ph-pre">
       <div class="ch"><h3>Strength scale</h3><button class="info" type="button" aria-label="About this chart" id="scaleInfo"></button></div>
       <div id="scale"></div>
@@ -107,31 +153,9 @@
     </div>
   </div>
 
-  <!-- right: court, plays, data status -->
+  <!-- right: play by play, data status -->
   <div class="rail-r">
-    <div class="panel"><h3>Latest plays</h3>
-      <div class="courtwrap">
-        <svg id="court" class="court" viewBox="-0.5 -5.75 51 48.25" role="img" aria-label="Ball movement and where the latest shots were taken">
-          <g class="clines">
-            <rect class="cfloor" x="0" y="-5.25" width="50" height="47"/>
-            <rect class="cpaint" x="17" y="-5.25" width="16" height="19"/>
-            <path d="M19 13.75 A6 6 0 0 0 31 13.75"/>
-            <path d="M21 0 A4 4 0 0 0 29 0"/>
-            <path d="M3 -5.25 L3 8.95 A23.75 23.75 0 0 0 47 8.95 L47 -5.25"/>
-            <path d="M19 41.75 A6 6 0 0 1 31 41.75"/>
-            <line x1="22" y1="-1.25" x2="28" y2="-1.25"/>
-            <circle cx="25" cy="0" r="0.75"/>
-          </g>
-          <g id="shots"></g>
-          <g id="shotFx"></g>
-          <polyline id="ballTrail" class="btrail" points=""/>
-          <ellipse id="ballShadow" class="bshadow" rx="1.05" ry="0.55" cx="-9" cy="-9"/>
-          <circle id="ballHalo" class="bhalo" r="2" cx="-9" cy="-9"/>
-          <circle id="ball" class="ball" r="1" cx="-9" cy="-9"/>
-        </svg>
-        <p class="courtcap" id="courtCap"></p>
-      </div>
-      <ul class="feedlist" id="feed"></ul></div>
+    <div class="panel"><h3>Play by play</h3><ul class="feedlist" id="feed"></ul></div>
     <div class="panel"><h3>Data status</h3><div class="datapanel" id="data"></div></div>
   </div>
 </div>

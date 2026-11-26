@@ -49,6 +49,10 @@ function view(v){
   window.scrollTo(0,0);
 }
 el('navG').onclick=()=>view('games'); el('navM').onclick=()=>view('stats'); el('navD').onclick=()=>view('model');
+/* segmented controls of the stats view */
+const segClick=(id,attr,set)=>{el(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset[attr]);courtSig='';drawMatch()}};
+segClick('courtModes','m',v=>{courtMode=v}); segClick('chartPer','p',v=>{chartPer=v}); segClick('chartTeam','t',v=>{chartTeam=v});
+segClick('statPer','p',v=>{statPer=v});
 el('fxFilters').onclick=e=>{const b=e.target.closest('button');if(!b)return;fxFilt=b.dataset.f;fxSig='';drawFixtures()};
 el('theme').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';paintRows();paintFixtures();draw()};
 el('filters').onclick=e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;sig='';
