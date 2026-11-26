@@ -1,3 +1,4 @@
+let curView='games';                                     /* games | stats | model */
 /* ---------- drawing ---------- */
 function drawMatch(){syncFeed();const g=G[sel],st=ST[sel];setTeamVars(document.documentElement,g);drawHero(g,st);drawCurve(g,st);drawRest(g,st);updateData();drawHome(g);drawDist(g,st);drawWhy(g,st);drawScale(g)}
 /* each row of the list carries the colours of its own two teams */
@@ -6,9 +7,10 @@ function draw(){
   syncFeed(); rebuild(); layoutList();
   for(let i=0;i<G.length;i++)updateRow(i);
   drawListCounts();
+  if(curView==='games')drawFixtures();
   el('clock').textContent=hhmm(T);
   el('scrub').value=T;
-  drawMatch();
+  if(curView==='stats')drawMatch(); else updateData();          /* the model view shows the selected game's feed */
 }
 
 /* ---------- playback ---------- */
@@ -18,7 +20,7 @@ function frame(ts){
     T=Math.min(DAY.dayEnd,T+dt*speed);
     if(T>=DAY.dayEnd)setPlay(false);
     if(ts-lastDraw>100){lastDraw=ts;draw()}
-    else animCourt();                                /* the court moves every frame */
+    else if(curView==='stats')animCourt();                                /* the court moves every frame */
   }
   requestAnimationFrame(frame);
 }
@@ -31,24 +33,28 @@ el('scrub').min=DAY.dayStart; el('scrub').max=DAY.dayEnd; el('scrub').step=30;
 el('scrub').oninput=e=>{T=+e.target.value;draw()};
 
 /* ---------- view and theme ---------- */
+/* three views: games (fixture list), stats (one game), model */
 function view(v){
-  el('viewMatches').classList.toggle('hidden',v==='model');
+  curView=v;
+  el('viewGames').classList.toggle('hidden',v!=='games');
+  el('viewMatches').classList.toggle('hidden',v!=='stats');
   el('viewModel').classList.toggle('hidden',v!=='model');
-  el('navM').setAttribute('aria-current',v==='model'?'false':'page');
-  el('navD').setAttribute('aria-current',v==='model'?'page':'false');
+  [['navG','games'],['navM','stats'],['navD','model']].forEach(([id,k])=>el(id).setAttribute('aria-current',v===k?'page':'false'));
+  if(v==='games')drawFixtures(); else if(v==='stats')drawMatch();
   window.scrollTo(0,0);
 }
-el('navM').onclick=()=>view('matches'); el('navD').onclick=()=>view('model');
-el('theme').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';paintRows();draw()};
+el('navG').onclick=()=>view('games'); el('navM').onclick=()=>view('stats'); el('navD').onclick=()=>view('model');
+el('fxFilters').onclick=e=>{const b=e.target.closest('button');if(!b)return;fxFilt=b.dataset.f;fxSig='';drawFixtures()};
+el('theme').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';paintRows();paintFixtures();draw()};
 el('filters').onclick=e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;sig='';
   const vis=listOrder(ST,filt).flatMap(g=>g.ix);
   if(!vis.includes(sel)&&vis.length)sel=vis[0];
   draw()};
 document.addEventListener('keydown',e=>{
   if(e.code==='Space'&&e.target.tagName!=='SELECT'&&e.target.tagName!=='INPUT'){e.preventDefault();setPlay(!playing)}
-  if((e.code==='ArrowDown'||e.code==='ArrowUp')&&e.target.tagName!=='SELECT'&&e.target.tagName!=='INPUT'){e.preventDefault();
+  if(curView==='stats'&&(e.code==='ArrowDown'||e.code==='ArrowUp')&&e.target.tagName!=='SELECT'&&e.target.tagName!=='INPUT'){e.preventDefault();
     const vis=listOrder(ST,filt).flatMap(g=>g.ix);
     const at=vis.indexOf(sel); if(at>=0){sel=vis[(at+(e.code==='ArrowDown'?1:vis.length-1))%vis.length];markSel();drawMatch()}}
 });
-paintRows(); rebuild(); sel=ST.findIndex(s=>s.s==='live'); if(sel<0)sel=0;
+paintRows(); paintFixtures(); rebuild(); sel=ST.findIndex(s=>s.s==='live'); if(sel<0)sel=0;
 buildData(); drawCal(); drawTime(); drawAccText(); draw(); requestAnimationFrame(frame);

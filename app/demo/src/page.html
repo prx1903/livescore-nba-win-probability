@@ -11,10 +11,11 @@
 <body>
 
 <header class="top">
-  <div class="brand"><b>NBA - Livescore</b></div>
+  <div class="brand"><svg class="ball-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="var(--accent)"/><g fill="none" stroke="var(--btn-ink)" stroke-width="1.4"><path d="M1 12h22M12 1v22"/><path d="M4.2 4.2c3.6 3.6 3.6 12 0 15.6M19.8 4.2c-3.6 3.6-3.6 12 0 15.6"/></g></svg><b>NBA - Livescore</b></div>
   <nav class="nav">
-    <button id="navM" aria-current="page">Games</button>
-    <button id="navD">Model</button>
+    <button id="navG" aria-current="page">Games</button>
+    <button id="navM" aria-current="false">Stats</button>
+    <button id="navD" aria-current="false">Model</button>
   </nav>
   <div class="right transport">
     <button class="playbtn" id="play" title="Play / pause">▶</button>
@@ -34,8 +35,22 @@
   </div>
 </header>
 
-<!-- ============ GAMES ============ -->
-<div class="app" id="viewMatches">
+<!-- ============ GAMES: fixture list ============ -->
+<div class="fixtures" id="viewGames">
+  <div class="fx-head">
+    <h1>Thursday, December 18, 2025</h1><span class="cnt" id="fxCnt"></span>
+    <div class="filters" id="fxFilters">
+      <button data-f="all" aria-pressed="true">All</button>
+      <button data-f="live" aria-pressed="false">Live</button>
+      <button data-f="final" aria-pressed="false">Final</button>
+      <button data-f="pre" aria-pressed="false">Upcoming</button>
+    </div>
+  </div>
+  <div id="fxList"></div>
+</div>
+
+<!-- ============ STATS: one game ============ -->
+<div class="app hidden" id="viewMatches">
   <!-- left: game list -->
   <div class="rail">
     <div class="panel">
@@ -108,7 +123,7 @@
         <svg id="court" class="court" viewBox="-0.5 -5.75 51 48.25" role="img" aria-label="Ball movement and where the latest shots were taken">
           <g class="clines">
             <rect class="cfloor" x="0" y="-5.25" width="50" height="47"/>
-            <rect x="17" y="-5.25" width="16" height="19"/>
+            <rect class="cpaint" x="17" y="-5.25" width="16" height="19"/>
             <path d="M19 13.75 A6 6 0 0 0 31 13.75"/>
             <path d="M21 0 A4 4 0 0 0 29 0"/>
             <path d="M3 -5.25 L3 8.95 A23.75 23.75 0 0 0 47 8.95 L47 -5.25"/>

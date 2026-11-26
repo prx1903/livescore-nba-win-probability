@@ -21,3 +21,6 @@ results/experiments/*.parquet
 
 # Generated games (rebuilt by src/simulation/simulate_game.py)
 results/simulation/games/
+
+# Files the Claude app saves next to the project (screenshots, drafts)
+Claude outputs/
