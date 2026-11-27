@@ -1,0 +1,57 @@
+# Builds the app's Docker image, starts it and checks that the app answers (every push to main and every pull request).
+# On a push to main the tested image is published to the GitHub Container Registry, so anyone with Docker can run it:
+#   docker run --rm -p 8501:8501 ghcr.io/prx1903/livescore-nba-win-probability:latest
+# The app is not hosted anywhere: the image runs on the computer of whoever starts it.
+name: docker
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  IMAGE: ghcr.io/prx1903/livescore-nba-win-probability
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write        # only used by the publish steps, which run on pushes to main
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Build the image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          push: false
+          tags: nba-livescore:ci
+      - name: Start the app and check that it answers
+        run: |
+          docker run -d --name app -p 8501:8501 nba-livescore:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:8501/_stcore/health; then
+              echo
+              curl -fsS http://localhost:8501/ | grep -q '<title>' && echo "page served"
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs app
+          exit 1
+      - name: Log in to the GitHub Container Registry
+        if: github.event_name == 'push'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish the tested image
+        if: github.event_name == 'push'
+        run: |
+          docker tag nba-livescore:ci "$IMAGE:latest"
+          docker tag nba-livescore:ci "$IMAGE:${GITHUB_SHA::7}"
+          docker push "$IMAGE:latest"
+          docker push "$IMAGE:${GITHUB_SHA::7}"

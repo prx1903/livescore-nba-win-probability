@@ -1,0 +1,5 @@
+# Only the files the image needs are sent to Docker (everything else is left out: data, models, results, tests).
+*
+!requirements-app.txt
+!docs/index.html
+!app/streamlit/app.py

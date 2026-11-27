@@ -1,12 +1,15 @@
 # NBA live win probability
 
+[![tests](https://github.com/prx1903/livescore-nba-win-probability/actions/workflows/tests.yml/badge.svg)](https://github.com/prx1903/livescore-nba-win-probability/actions/workflows/tests.yml)
+[![docker](https://github.com/prx1903/livescore-nba-win-probability/actions/workflows/docker.yml/badge.svg)](https://github.com/prx1903/livescore-nba-win-probability/actions/workflows/docker.yml)
+
 A research project that estimates, at every moment of an NBA game, which team will win: the win probability of each
 of the two teams (they add up to 1). It also gives the probability of overtime, the expected final score and the
 outcome of each period, and it can replay games event by event as if they were live. Internally the models compute
 the home team's probability p; the away team's is 1 − p.
 
-**Demo:** `docs/index.html` (open it in a browser, or see the GitHub Pages link of this repository), or as an app in
-Streamlit: `streamlit run app/streamlit/app.py`. It replays one NBA night (12 real games of 18 December 2025 and one
+**Demo:** `docs/index.html` (one file; open it in a browser), or as an app in Streamlit or Docker (see *How to run
+the app* below). It replays one NBA night (12 real games of 18 December 2025 and one
 generated game): a fixture list of the day, a page per game with pregame, live and final probability views, a full
 court with the ball and the shots, team stats, and a model view with accuracy and model-health charts.
 Every probability on the demo screen comes from the score-distribution model (`src/v2`, see `app/demo/NOTES.md`).
@@ -53,7 +56,8 @@ src/
   simulation/               game simulator: synthetic games from team strengths (see its README)
   exploration/              one-off scripts used while exploring the data
 app/demo/                   sources (src/), scripts and data that build the demo page (see NOTES.md)
-docs/index.html             the demo page, built by app/demo/build_page.py (served by GitHub Pages)
+app/streamlit/app.py        the Streamlit app (shows the built page); Dockerfile and requirements-app.txt package it
+docs/index.html             the demo page (one self-contained file), built by app/demo/build_page.py
 data/                       data notes, MANIFEST.csv, games.csv, cleaning report (large files are not in git)
 models/                     model files
 results/                    reports and outputs of every step
@@ -67,6 +71,31 @@ Tested with Python 3.13 (all steps) and 3.10 (cleaning step); other versions wer
 ```
 pip install -r requirements.txt
 ```
+
+## How to run the app
+
+**Without installing anything.** The whole app is one file, `docs/index.html` (data, model numbers and fonts are
+inside it). Open [docs/index.html](docs/index.html) on GitHub, click *Download raw file* and open the downloaded file
+in a browser. It works offline.
+
+**With Docker (ready image).** Every push to `main` publishes the tested image to the GitHub Container Registry:
+
+```
+docker run --rm -p 8501:8501 ghcr.io/prx1903/livescore-nba-win-probability:latest
+```
+Then open http://localhost:8501. The image is built for x86-64 (amd64) computers.
+
+**With Docker (build it yourself)**, from a copy of this repository:
+
+```
+docker build -t nba-livescore .
+docker run --rm -p 8501:8501 nba-livescore
+```
+
+**With Python:** `pip install streamlit` and `streamlit run app/streamlit/app.py`.
+
+The app runs on the computer of whoever starts it; it is not hosted anywhere. On every push GitHub builds the image,
+starts it, checks that the app answers and then publishes it (`.github/workflows/docker.yml`).
 
 ## Rebuilding everything
 
@@ -120,8 +149,10 @@ python tests/test_model_parity.py       # page (JavaScript) model = v2/refmodel.
 python tests/test_streamlit_app.py      # the Streamlit app starts; needs streamlit
 python tests/test_demo_page.py          # numbers on the page = results/; page functions in Node
 python tests/test_docs_consistency.py   # numbers in the documentation = data and result files
+python tests/test_docker_files.py       # the Docker image gets the files the app reads
 ```
-The tests also run on GitHub for every push (`.github/workflows/tests.yml`).
+The tests also run on GitHub for every push (`.github/workflows/tests.yml`); the Docker image is built and started
+there too (`.github/workflows/docker.yml`).
 
 Do not use `python -I` for `live_replay.py`: it imports the local `winprob.py`.
 

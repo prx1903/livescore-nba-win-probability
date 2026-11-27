@@ -1,0 +1,2 @@
+# Packages of the Streamlit app only (Dockerfile). The full project needs requirements.txt.
+streamlit==1.67.0
