@@ -54,8 +54,8 @@ function drawRecord(){
     const b=gameBrier(ORIG[i]); m+=b.m; n+=b.n;
     return `<i class="${ok?'ok':'up'}" title="${g.away} @ ${g.home}: ${ok?'favourite won':'upset'}"></i>`}).join('');
   const br=m/n, W=v=>Math.min(100,v/0.25*100).toFixed(1);
-  el('rec').innerHTML=`<div class="rec-top"><span class="num rec-big">${won}/${fin.length}</span><span class="rec-lab">favourites won</span></div>`
-    +`<div class="rec-dots" aria-hidden="true">${dots}</div>`
+  el('rec').innerHTML=`<div class="rec-top"><span class="num rec-big">${won}/${fin.length}</span><span class="rec-lab">favourites<br>won</span>`
+    +`<div class="rec-dots" aria-hidden="true">${dots}</div></div>`
     +(ups.length?`<div class="rec-ups"><small>Upsets · winner's pregame chance</small>${ups.join('')}</div>`:'')
     +`<div class="rec-br"><div><span>Brier · model</span><i style="width:${W(br)}%"></i><b class="num">${f3(br)}</b></div>`
     +`<div><span>Coin flip</span><i class="cf" style="width:100%"></i><b class="num">0.250</b></div></div>`
@@ -75,8 +75,7 @@ function drawGom(){
   el('gomTitle').textContent=pre?'Next tip-off':'Game of the moment';
   const b=el('gom'); b.dataset.i=i; setTeamVars(b,g);
   b.innerHTML=`<div class="gst">${pre?hhmm(g.tip):`<span class="dot"></span>${perName(st.pe)} ${mmss(st.rem)}`}</div>`
-    +`<div class="gtm"><span>${g.away}</span><b class="num">${pre?'':st.a}</b></div>`
-    +`<div class="gtm"><span>${g.home}</span><b class="num">${pre?'':st.h}</b></div>`
+    +`<div class="gln"><span>${g.away}</span><b class="num">${pre?'–':st.a+' – '+st.h}</b><span>${g.home}</span></div>`
     +`<div class="gbar"><i class="a" style="width:${100-ph}%"></i><i class="h"></i></div>`
     +`<div class="gpc"><span>${pcsA(st.p,false)}</span><span>${pcs(st.p,false)}</span></div>`;
 }

@@ -19,7 +19,7 @@ st.set_page_config(page_title=TITLE, page_icon='🏀', layout='wide', initial_si
                    menu_items={'Get help': None, 'Report a bug': None, 'About': None})
 
 # The page has its own header, controls and margins: hide Streamlit's toolbar, menu and footer, remove the padding
-# around the content and let the page fill the browser window (it scrolls inside its own frame, so there is one
+# around the content and pin the page to the browser window (it scrolls inside its own frame, so there is one
 # scroll bar and the page's sticky header stays in view).
 st.markdown(f'''<style>
 header[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecoration"],
@@ -27,7 +27,12 @@ header[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecor
 .block-container, [data-testid="stMainBlockContainer"] {{padding:0 !important; max-width:100% !important}}
 [data-testid="stVerticalBlock"] {{gap:0 !important}}
 [data-testid="stAppViewContainer"] > .main, [data-testid="stMain"] {{overflow:hidden}}
-iframe[title="{TITLE}"] {{display:block; width:100%; height:100vh !important; border:0}}
+/* the frame is pinned to the browser window, so Streamlit's own layout (spacing above the frame, browser zoom)
+   can never push its bottom out of view: the page scrolls inside the frame and its last row is always reachable.
+   Selected three ways: the frame's title is "st.iframe" in some Streamlit versions and the app title in others */
+iframe[data-testid="stIFrame"], iframe[title="{TITLE}"], [data-testid="stMain"] iframe {{
+  position:fixed; inset:0; width:100vw !important; height:100vh !important; border:0; z-index:999990}}
+html, body {{overflow:hidden !important}}
 </style>''', unsafe_allow_html=True)
 
 if not PAGE.exists():

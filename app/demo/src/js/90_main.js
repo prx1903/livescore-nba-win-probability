@@ -65,5 +65,14 @@ document.addEventListener('keydown',e=>{
     const vis=listOrder(ST,filt).flatMap(g=>g.ix);
     const at=vis.indexOf(sel); if(at>=0){sel=vis[(at+(e.code==='ArrowDown'?1:vis.length-1))%vis.length];markSel();drawMatch()}}
 });
+/* The part of the browser window below the usable screen area (a window taller than the screen, or reaching under the
+   taskbar) is not visible: every view keeps that much more free space at the bottom, so the side columns and the last
+   cards always end inside the visible area. Checked on load, on resize and every 2 s (moving a window fires no event). */
+function fitWindow(){
+  const s=window.screen, bottom=(s.availTop||0)+s.availHeight, hidden=Math.max(0,window.screenY+window.outerHeight-bottom);
+  const v=Math.min(450,Math.max(48,Math.round(hidden)+48))+'px';
+  if(document.documentElement.style.getPropertyValue('--safe-b')!==v)document.documentElement.style.setProperty('--safe-b',v);
+}
+addEventListener('resize',fitWindow); setInterval(fitWindow,2000); fitWindow();
 paintRows(); paintFixtures(); rebuild(); sel=ST.findIndex(s=>s.s==='live'); if(sel<0)sel=0;
 buildData(); drawCal(); drawTime(); drawAccText(); drawHealth(); draw(); requestAnimationFrame(frame);
