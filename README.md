@@ -49,6 +49,7 @@ src/
   winprob.py                prediction function shared by training, replay and demo
   live_replay.py            live-feed replay: producer thread -> queue -> model -> output
   feed_checks.py            checks for missing, broken, repeated and late events
+  live_nba.py               live data connector: NBA.com live play-by-play (nba_api) -> feed checks -> model (not used by the demo page)
   eval_by_season_type.py    accuracy for regular season, playoff and play-in
   audit_seasons.py          season-by-season audit of the raw files
   v2/                       score-distribution model (team ratings, snapshots, model, Python reference)
@@ -96,6 +97,22 @@ docker run --rm -p 8501:8501 nba-livescore
 
 The app runs on the computer of whoever starts it; it is not hosted anywhere. On every push GitHub builds the image,
 starts it, checks that the app answers and then publishes it (`.github/workflows/docker.yml`).
+
+## Live data connector
+
+`src/live_nba.py` reads a game that is being played now from NBA.com's live feed (the `nba_api` package, live
+endpoints, no API key), passes every new event through the feed checks and prints the home team's win probability
+from the score-distribution model; the latest state is also written to a JSON file. It is a separate layer: the demo
+page does not use it.
+
+```
+pip install nba_api
+python src/live_nba.py --list                      # today's games and their ids
+python src/live_nba.py --game <game id> --interval 15
+```
+Pregame strengths are the latest team ratings in `results/v2` (end of 2025-26). The tests (`tests/test_live_nba.py`)
+run without network on hand-written events in the feed's format; the connector was not run against the live feed
+from the development environment (no access to NBA.com there).
 
 ## Rebuilding everything
 
@@ -151,6 +168,7 @@ python tests/test_streamlit_app.py      # the Streamlit app starts; needs stream
 python tests/test_demo_page.py          # numbers on the page = results/; page functions in Node
 python tests/test_docs_consistency.py   # numbers in the documentation = data and result files
 python tests/test_docker_files.py       # the Docker image gets the files the app reads
+python tests/test_live_nba.py           # live connector without network: clock, team codes, feed checks, end of game
 python tests/test_games_view.py         # test-game pool, standings and prediction record; page functions in Node
 ```
 The tests also run on GitHub for every push (`.github/workflows/tests.yml`); the Docker image is built and started
@@ -169,8 +187,8 @@ The raw and cleaned play-by-play files are not in git because of their size; `sr
 
 ## Known limitations
 
-- No real live feed: the replay streams past games event by event. Missing and late data were tested by dropping
-  and delaying events in the replay.
+- The demo replays past games; the live connector (`src/live_nba.py`) is a separate command-line layer and was tested
+  only offline. Missing and late data were tested by dropping and delaying events in the replay.
 - The score correction (running maximum within a game) was not checked against a second source.
 - Whether the pre-game line is the opening or closing line is not documented upstream. The 2002-2012 files carry a
   constant placeholder line, so the analysis starts with 2012-13.
