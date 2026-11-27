@@ -39,7 +39,7 @@ function drawDist(g,st){
     tip('distInfo','Bars: the pregame forecast of the score difference after four quarters. Outlined: where the game really ended (a tie after four quarters means overtime). Brier: the error of the probabilities in this game (0 is best), model against the pregame probability alone. Lowest: the winner\'s lowest win probability during the game.');
     el('dist').innerHTML=distBars(g,distCells(sm),hit,'Tie → OT');
     const b=g.syn?null:gameBrier(ORIG[sel]);
-    el('kpis').innerHTML=(b?kpi('Brier · model',f3(b.m/b.n))+kpi('Brier · pregame',f3(b.p0/b.n)):kpi('Accuracy','not measured')+kpi('Game','generated'))
+    el('kpis').innerHTML=(b?kpi('Brier · model',f3(b.m/b.n))+kpi('Brier · pregame',f3(b.p0/b.n)):kpi('Accuracy','not measured')+kpi('Game','test'))
       +kpi('Lowest '+w,pcr(pct(low),false));
     return;
   }

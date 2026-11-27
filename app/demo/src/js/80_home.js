@@ -17,7 +17,7 @@ function drawHome(g){
     <dt>— team strength</dt><dd>${side(g,g.mu-vp)}</dd>`;
   const why='The model takes the expected margin from the betting line, which already includes home advantage; the split shown here is an estimate. '
     +`The advantage is the league-wide home margin learned by the team ratings. The model multiplies the line by ${b.toFixed(2)}, so the home share is a little smaller than the advantage.`
-    +(g.syn?' In the generated game, strengths and advantage are end-of-season values.':'');
+    +(g.syn?' In a test game, strengths and advantage are end-of-season values.':'');
   /* season chart: bar = actual average regulation margin, dot = average betting line */
   const S=HM.seasons,W=640,H=250,L=40,R=10,T0=12,B=34,PW=W-L-R,PH=H-T0-B,bw=PW/S.length;
   const mx=Math.ceil(Math.max(...S.map(x=>Math.max(x.margin,x.spread)))+0.5);

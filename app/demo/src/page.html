@@ -44,9 +44,31 @@
       <button data-f="live" aria-pressed="false">Live</button>
       <button data-f="final" aria-pressed="false">Final</button>
       <button data-f="pre" aria-pressed="false">Upcoming</button>
+      <button data-f="test" aria-pressed="false">Test</button>
     </div>
   </div>
-  <div id="fxList"></div>
+  <div class="fx-body">
+    <div id="fxList"></div>
+    <aside class="fx-side">
+      <div class="panel card2" id="gomCard">
+        <div class="ch"><h3 id="gomTitle">Game of the moment</h3><button class="info" type="button" aria-label="About this card"
+          data-tip="The live game whose win probability is closest to 50%. Before the first tip-off: the next game; test games are left out."></button></div>
+        <button class="gom" id="gom" type="button"></button>
+      </div>
+      <div class="panel card2">
+        <div class="ch"><h3>Prediction record</h3><button class="info" type="button" aria-label="About this card"
+          data-tip="Tonight's finished real games. Favourite: the team with more than 50% before the game. Brier: the error of the in-game win probability, measured every minute; 0 is perfect and a coin flip (50% every minute) scores 0.250. Test games are not counted."></button></div>
+        <div id="rec"></div>
+      </div>
+      <div class="panel card2">
+        <div class="ch"><h3>Standings</h3>
+          <div class="seg" id="standConf"><button data-c="East" aria-pressed="true">East</button><button data-c="West" aria-pressed="false">West</button></div>
+          <button class="info" type="button" aria-label="About the standings"
+          data-tip="Regular-season record before tonight, updated as tonight's real games end. Simplified tiebreakers: win percentage, then wins. The NBA Cup final does not count. Lines: top 6, play-in 7–10."></button></div>
+        <div id="stand"></div>
+      </div>
+    </aside>
+  </div>
 </div>
 
 <!-- ============ STATS: one game ============ -->
@@ -60,6 +82,7 @@
         <button data-f="live" aria-pressed="false">Live</button>
         <button data-f="final" aria-pressed="false">Final</button>
         <button data-f="pre" aria-pressed="false">Upcoming</button>
+        <button data-f="test" aria-pressed="false">Test</button>
       </div>
       <div id="list"></div>
     </div>
@@ -228,7 +251,7 @@
 
   <p class="source">Data: <a href="https://github.com/sportsdataverse/hoopR-nba-data">sportsdataverse/hoopR-nba-data</a>
     (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; ESPN play-by-play according to the source repository),
-    cleaned in this project. Probabilities: the project's own model. The generated game is not real.</p>
+    cleaned in this project. Probabilities: the project's own model. Test games are generated and not real.</p>
 </div>
 
 <script>

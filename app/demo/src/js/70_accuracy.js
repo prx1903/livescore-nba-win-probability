@@ -101,7 +101,7 @@ function updateData(){
   el('dLast').hidden=!(last&&fs.s!=='ok'); if(last)el('dLast').textContent=last.m;
   /* Model view */
   const sb=el('fsSt'); sb.className='fs-st'+(fs.s==='warn'?' warn':fs.s==='bad'?' bad':''); sb.querySelector('span').textContent=FS_TXT[fs.s];
-  el('fsGame').textContent=`${g.away} @ ${g.home}${g.syn?' · generated':''} · ${hhmm(T)}`
+  el('fsGame').textContent=`${g.away} @ ${g.home}${g.syn?' · test game':' · '+hhmm(T)}`
     +(feedMode==='delay'?` · feed stops at ${perShort(g.feed.stall?g.feed.stall[0]:0)}`:'');
   el('feedModes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===feedMode));
   el('fsAcc').textContent=L?fmt(L.acc):0; el('fsRej').textContent=L?fmt(L.rej):0;

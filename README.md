@@ -9,8 +9,8 @@ outcome of each period, and it can replay games event by event as if they were l
 the home team's probability p; the away team's is 1 − p.
 
 **Demo:** `docs/index.html` (one file; open it in a browser), or as an app in Streamlit or Docker (see *How to run
-the app* below). It replays one NBA night (12 real games of 18 December 2025 and one
-generated game): a fixture list of the day, a page per game with pregame, live and final probability views, a full
+the app* below). It replays one NBA night (12 real games of 18 December 2025, plus four
+generated test games): a fixture list of the day with live standings and the night's prediction record, a page per game with pregame, live and final probability views, a full
 court with the ball and the shots, team stats, and a model view with accuracy and model-health charts.
 Every probability on the demo screen comes from the score-distribution model (`src/v2`, see `app/demo/NOTES.md`).
 The interface is in English; the comments of the training and data scripts and the text reports in `results/` are
@@ -137,6 +137,7 @@ python -I src/simulation/validate.py .
 
 # 9. Demo page (see app/demo/NOTES.md)
 python -I app/demo/build_day_data.py     # games of the day -> app/demo/day_data.json (needs the 2026 data files)
+python -I app/demo/build_test_pool.py    # 20 generated test games, random seeds and teams -> app/demo/test_pool.json
 python -I app/demo/build_page.py         # app/demo/src + data and result files -> docs/index.html
 
 # Tests
@@ -150,6 +151,7 @@ python tests/test_streamlit_app.py      # the Streamlit app starts; needs stream
 python tests/test_demo_page.py          # numbers on the page = results/; page functions in Node
 python tests/test_docs_consistency.py   # numbers in the documentation = data and result files
 python tests/test_docker_files.py       # the Docker image gets the files the app reads
+python tests/test_games_view.py         # test-game pool, standings and prediction record; page functions in Node
 ```
 The tests also run on GitHub for every push (`.github/workflows/tests.yml`); the Docker image is built and started
 there too (`.github/workflows/docker.yml`).

@@ -3,7 +3,7 @@
 `docs/index.html` is one self-contained page (the interface is in English; the two fonts are embedded, so it
 looks the same without internet). It is built from `app/demo/src`
 by `build_page.py`; edit the sources, not the page. It replays the NBA night of
-18 December 2025: 12 real games and one generated game, all on one day clock.
+18 December 2025: 12 real games on one day clock, and four generated test games that are not part of that night.
 
 ## Time
 - Day clock and game clock run 1:1: at 1x the game clock loses one second per second; a game lasts 48 minutes
@@ -12,15 +12,20 @@ by `build_page.py`; edit the sources, not the page. It replays the NBA night of
   was 0.2%. The page draws 60 frames per second.
 - Top bar: play/pause (also the space bar), a slider over the day, speed choice. Arrow keys change the game, in the order shown in the list.
 - The day runs from 02:00 to 04:23 (143 minutes at 1x, 7 minutes at 20x). The page opens paused at 02:51 with
-  7 games live (one generated), 2 finished and 4 not started.
+  6 real games live, 2 finished and 4 not started; three of the four test games are live.
 - The game clock also runs between events: period and time left come from the day clock, the score from the last
   event. Events arrive on average 6, at most 30 game seconds apart.
 
 ## Views
 Three views (top bar): Games, Stats, Model. Explanations sit behind the "i" buttons, not on the screen.
-- **Games:** the fixture list of the day, grouped live / upcoming / final, with filters. Each card: status, scores, a
-  small win-probability curve and a ring with the favourite's probability (the winner, "W", when the game is over).
-  A card opens the game in Stats.
+- **Games:** the fixture list of the day, grouped live / upcoming / final / test games, with filters. Each card: status,
+  scores, a small win-probability curve and a ring with the favourite's probability (the winner, "W", when the game is
+  over). A card opens the game in Stats. Side column: game of the moment (the live real game closest to 50%; before
+  the first tip-off the next game), the prediction record of the night (finished real games: how often the pregame
+  favourite won, the upsets with the winner's pregame chance, and the Brier score of the in-game probabilities next to
+  0.250 for a coin flip) and the standings, East or West (record before the night from `data/processed/games.csv`,
+  regular season, NBA Cup final not counted; tonight's real games are added as they end; simplified tiebreakers: win
+  percentage, then wins). Test games count in none of them.
 - **Stats:** one game; the centre column changes with the phase of the game.
   Pregame: probability ring, final score difference (seven ranges: 11+, 6-10, 1-5 for each team and "Tie -> OT"),
   projected score, overtime probability, line, strength scale and home advantage.
@@ -90,10 +95,19 @@ Three views (top bar): Games, Stats, Model. Explanations sit behind the "i" butt
   sample; on the 5,273 test games the values are 0.152 and 0.204.
 - Not real: the start times (assigned for the presentation, see above). Hatched boxes are places for content that is
   not built yet.
-- The generated game (MIN @ CHI, 02:30) is not a real game: two of the six teams that did not play that night were
-  drawn with a fixed seed and `src/simulation/game_simulator.py` generated the game from 2025-26 team strengths
-  (seed 1). It is labelled in the list and on the game screen. Its event texts are generic and its shot locations are
-  drawn from the training season 2022 shot distribution (`results/simulation/shot_locations.json`).
+- Test games are not real games, are labelled "TEST" in the lists and on the game screen, and are never used to
+  measure accuracy: `src/simulation/game_simulator.py` generates them from the same pregame expectations that the
+  model uses (2025-26 team strengths), so the model would be graded on its own inputs. Their event texts are generic
+  and their shot locations are drawn from the training season 2022 shot distribution
+  (`results/simulation/shot_locations.json`).
+  - They are not part of the night of 18 December and show no clock time of the night: they run on their own clock,
+    moved by the same play button and speed, and a test game that has not started shows the minutes until its start.
+    Teams with a real game that night can therefore appear in a test game; a team plays in at most one test game.
+  - MIN @ CHI, in day_data.json, seed 1.
+  - Three more, drawn at random each time the page opens from the pool `app/demo/test_pool.json`; at the opening
+    moment two of them are live and one starts later. `build_test_pool.py` made the 20 pool games with seeds and teams
+    from the operating system's random source and prints no results, so the games were not chosen; each game's seed is
+    stored and it can be generated again.
 
 ## Data source
 Play-by-play: [sportsdataverse/hoopR-nba-data](https://github.com/sportsdataverse/hoopR-nba-data), CC BY 4.0
@@ -102,10 +116,11 @@ Play-by-play: [sportsdataverse/hoopR-nba-data](https://github.com/sportsdatavers
 ## Rebuilding
 ```
 python -I app/demo/build_day_data.py     # -> app/demo/day_data.json
+python -I app/demo/build_test_pool.py    # -> app/demo/test_pool.json (new random games)
 python -I app/demo/build_page.py         # -> docs/index.html
 ```
 Page sources: `src/page.html` (structure), `src/style.css`, `src/js/*.js` (joined in file-name order). `build_page.py`
-adds the generated constants: `DAY` (day_data.json), `ACC` (accuracy numbers from `results/`) and `MODEL` (`results/v2/sim_params.json`). `embed_day_data.py` is the old command
+adds the generated constants: `DAY` (day_data.json), `TESTPOOL` (test_pool.json), `STAND` (standings before the day), `ACC` (accuracy numbers from `results/`) and `MODEL` (`results/v2/sim_params.json`). `embed_day_data.py` is the old command
 and now only calls `build_page.py`.
 `build_day_data.py` needs the cleaned 2026 play-by-play and the raw 2026 file (not in git). Other locations can be
 given with the environment variables `LIVESCORE_REPO` and `LIVESCORE_RAW`.

@@ -253,13 +253,20 @@ select{background:var(--surface-2);color:var(--ink);border:1px solid var(--line)
 .dist .l{position:relative;font-size:11.5px;color:var(--ink-2);margin-top:2px}
 
 /* ---------- games: fixture list ---------- */
-.fixtures{max-width:1180px;margin:0 auto;padding:18px 20px 60px}
+.fixtures{max-width:1500px;margin:0 auto;padding:18px 20px 60px}
+.fx-body{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.fx-side{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto;display:flex;flex-direction:column;gap:12px;
+  margin-top:18px;scrollbar-width:thin}
+.fx-side .card2{padding:12px 14px 14px}
+.fx-side .ch{margin-bottom:10px}
 .fx-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
 .fx-head h1{font-size:20px;font-weight:700}
 .fx-head .cnt{padding:4px 10px;border-radius:999px;background:var(--surface-2);font-size:12px;font-weight:600;color:var(--ink-2)}
 .fx-head .filters{margin-left:auto;padding:0}
-.fx-grp{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 4px 8px}
-.fx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(480px,1fr));gap:12px}
+.fx-grp{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 4px 8px}
+.fx-grp .info{margin-left:6px;text-transform:none;letter-spacing:0}
+.fx-grp .info::after{left:-4px;right:auto}
+.fx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:12px}
 .fx{display:grid;grid-template-columns:64px minmax(0,1fr) 150px 64px;align-items:center;gap:14px;width:100%;text-align:left;
   padding:12px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);transition:border-color .15s ease}
 .fx:hover,.fx:focus-visible{border-color:var(--accent);outline:none}
@@ -272,7 +279,7 @@ select{background:var(--surface-2);color:var(--ink);border:1px solid var(--line)
 .fx .tm i{width:18px;height:18px;border-radius:50%;flex:none}
 .fx .tm .sc{margin-left:auto;font-family:var(--f-num);font-weight:700;font-size:22px;font-variant-numeric:tabular-nums}
 .fx .tm.lose{color:var(--muted)}
-.fx .tag2{font-size:11px;color:var(--muted);font-weight:600;margin-top:4px}
+.fx .tag2{display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;font-size:11px;color:var(--muted);font-weight:600;margin-top:4px}
 .fx .spark{width:150px;height:44px;display:block}
 .fx .sp-pre{display:flex;flex-direction:column;gap:6px;align-items:stretch}
 .fx .sp-pre small{font-size:11px;color:var(--muted);text-align:center;font-weight:600}
@@ -281,7 +288,52 @@ select{background:var(--surface-2);color:var(--ink);border:1px solid var(--line)
 .fx .a{background:var(--away)} .fx .h{background:var(--home)}
 .fx .ring{width:64px;height:64px;display:block}
 .fx .warnd{width:7px;height:7px;border-radius:50%;background:var(--warn);display:inline-block;margin-left:6px}
-@media (max-width:1100px){.fx-grid{grid-template-columns:1fr}}
+@media (max-width:1100px){.fx-grid{grid-template-columns:1fr}.fx-body{grid-template-columns:1fr}.fx-side{position:static;max-height:none}}
+.tbadge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.08em;padding:1px 6px;border-radius:999px;
+  background:var(--warn-wash);color:var(--warn);vertical-align:1px}
+.fx .tag2 .tres{overflow:hidden;text-overflow:ellipsis}
+.chip.test{border-color:transparent;background:var(--warn-wash);color:var(--warn);font-weight:700;letter-spacing:.04em}
+/* game of the moment */
+.gom{display:grid;grid-template-columns:1fr auto;gap:4px 10px;width:100%;text-align:left;padding:10px 12px;border-radius:var(--r-s);
+  background:var(--surface-2);border:1px solid transparent;transition:border-color .15s ease}
+.gom:hover,.gom:focus-visible{border-color:var(--accent);outline:none}
+.gom .gst{grid-column:1/3;font-size:12px;font-weight:700;color:var(--accent)}
+.gom .gst .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-right:5px;vertical-align:1px}
+.gom .gtm{display:contents;font-size:15px;font-weight:600}
+.gom .gtm b{font-size:22px;text-align:right}
+.gom .gbar{grid-column:1/3;display:flex;gap:2px;height:8px;border-radius:999px;overflow:hidden;margin-top:6px}
+.gom .gbar .h{flex:1}.gom .a{background:var(--away)}.gom .h{background:var(--home)}
+.gom .gpc{grid-column:1/3;display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--ink-2)}
+/* prediction record */
+.rec-none{margin:0;color:var(--muted);font-size:13px}
+.rec-top{display:flex;align-items:baseline;gap:8px}
+.rec-big{font-size:34px;line-height:1}
+.rec-lab{font-size:13px;color:var(--ink-2)}
+.rec-dots{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+.rec-dots i{width:12px;height:12px;border-radius:50%;background:var(--good)}
+.rec-dots i.up{background:none;box-shadow:inset 0 0 0 2px var(--accent)}
+.rec-ups{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.rec-ups small{width:100%;font-size:11px;color:var(--muted)}
+.rec-ups .up{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--surface-2);color:var(--ink-2)}
+.rec-br{display:grid;gap:6px;margin-bottom:10px}
+.rec-br>div{display:grid;grid-template-columns:96px 1fr 44px;align-items:center;gap:8px;font-size:12px;color:var(--ink-2)}
+.rec-br i{display:block;height:8px;border-radius:999px;background:var(--sx-model)}
+.rec-br i.cf{background:var(--axis)}
+.rec-br b{font-size:15px;text-align:right}
+/* standings */
+.stand{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.stand+.stand{margin-top:12px}
+.stand th{font-size:11px;font-weight:600;color:var(--muted);text-align:right;padding:0 4px 4px}
+.stand td{text-align:right;padding:3px 4px;color:var(--ink-2)}
+.stand .tm{text-align:left;font-weight:600;color:var(--ink)}
+.stand th.tm{color:var(--ink-2);font-size:12px}
+.fx-side .ch .seg{margin-left:auto}
+.stand .rk{width:20px;color:var(--muted);text-align:right}
+.stand tr.tn td{background:var(--raise)}
+.stand tr.cut td{border-top:1px dashed var(--axis)}
+.stand .sdot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-left:6px;vertical-align:1px}
+.stand .sres{font-size:10px;margin-left:6px;padding:0 5px;border-radius:999px;background:var(--surface-2)}
+.stand .sres.w{color:var(--good)}.stand .sres.l{color:var(--bad)}
 
 /* ---------- stats view: cards of the selected game ---------- */
 .mcol>*+*{margin-top:16px}

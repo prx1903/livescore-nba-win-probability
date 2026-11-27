@@ -20,5 +20,10 @@ function stateOf(g){
   return {s:'live',p:e[1],h:e[2],a:e[3],pe,rem,k,el:e0};
 }
 let ST=G.map(()=>null);
-const rebuild=()=>{for(let i=0;i<G.length;i++)ST[i]=stateOf(G[i])};
+/* test games form their own group in the lists ('test') */
+const rebuild=()=>{for(let i=0;i<G.length;i++){ST[i]=stateOf(G[i]);if(G[i].syn)ST[i].test=1}};
+const grpOf=s=>s.test?'test':s.s;
+/* start of a game that has not begun: the night's clock time for a real game; test games are not part of the night
+   (their own clock, driven by the same play button and speed), so they show the time left until their start */
+const tipTxt=g=>g.syn?'in '+Math.max(1,Math.ceil((g.tip-T)/60))+' min':hhmm(g.tip);
 

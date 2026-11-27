@@ -9,7 +9,7 @@ function makeRow(i){
          <div class="tm th"><span>${g.home}</span><span class="sh"></span></div></div>
     <div class="pr"><span class="num pp"></span><br><span class="pf"></span></div>
     <div class="minibar"><i class="aa"></i><i class="hh"></i></div>
-    <div class="rowwarn" hidden></div>${g.syn?'<div class="syntag">generated game, not real</div>':''}`;
+    <div class="rowwarn" hidden></div>${g.syn?'<div class="syntag"><span class="tbadge">TEST</span> generated game</div>':''}`;
   b.addEventListener('pointerdown',()=>{sel=i;markSel();drawMatch()});
   const q=c=>b.querySelector(c);
   ROW[i]={b,when:q('.when'),ta:q('.ta'),th:q('.th'),sa:q('.sa'),sh:q('.sh'),
@@ -19,7 +19,7 @@ function makeRow(i){
 G.forEach((g,i)=>makeRow(i));
 function updateRow(i){
   const g=G[i], st=ST[i], r=ROW[i], pre=st.s==='pre', ph=pct(st.p);
-  r.when.innerHTML=pre?hhmm(g.tip)
+  r.when.innerHTML=pre?tipTxt(g)
     :st.s==='live'?`<span class="live"><span class="dot"></span>${perName(st.pe)}</span><br>${mmss(st.rem)}`:'Final';
   r.sa.textContent=pre?'':st.a; r.sh.textContent=pre?'':st.h;
   r.ta.className='tm ta'+(st.a>st.h?' lead':'')+(pre?' dim':'');
@@ -30,12 +30,12 @@ function updateRow(i){
   r.warn.hidden=!(st.s==='live'&&(fs.s==='warn'||fs.s==='bad')); r.warn.textContent=fs.s==='bad'?'data stale':'data warning';
 }
 let sig='';
-/* Rows in the order they are shown: groups live, not started, finished; inside a group by game index.
+/* Rows in the order they are shown: groups live, not started, finished, then the test games; inside a group by game index.
    The list, the filter buttons and the arrow keys all use this one order. */
 function listOrder(states,f){
-  const by={live:[],pre:[],final:[]};
-  states.forEach((s,i)=>by[s.s].push(i));
-  return [['Live','live'],['Upcoming','pre'],['Final','final']]
+  const by={live:[],pre:[],final:[],test:[]};
+  states.forEach((s,i)=>by[s.test?'test':s.s].push(i));
+  return [['Live','live'],['Upcoming','pre'],['Final','final'],['Test games','test']]
     .filter(([,k])=>by[k].length&&(f==='all'||f===k)).map(([lab,k])=>({lab,k,ix:by[k]}));
 }
 function layoutList(){
@@ -52,12 +52,15 @@ function layoutList(){
   markSel();
 }
 function markSel(){ROW.forEach((r,i)=>r.b.setAttribute('aria-current',i===sel))}
+const FLAB={live:'Live',final:'Final',pre:'Upcoming',test:'Test'};
+function grpCounts(){const c={live:0,pre:0,final:0,test:0}; ST.forEach(s=>c[grpOf(s)]++); return c}
+const gamesLabel=c=>`${G.length-c.test} games · ${c.test} test`;
 function drawListCounts(){
-  const c={live:0,pre:0,final:0}; ST.forEach(s=>c[s.s]++);
-  el('cnt').textContent=`${G.length} games`;
+  const c=grpCounts();
+  el('cnt').textContent=gamesLabel(c);
   el('filters').querySelectorAll('button').forEach(b=>{
     b.setAttribute('aria-pressed',b.dataset.f===filt);
-    if(b.dataset.f!=='all')b.textContent=({live:'Live',final:'Final',pre:'Upcoming'})[b.dataset.f]+' '+c[b.dataset.f];
+    if(b.dataset.f!=='all')b.textContent=FLAB[b.dataset.f]+' '+c[b.dataset.f];
   });
 }
 

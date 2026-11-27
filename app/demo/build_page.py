@@ -6,6 +6,8 @@ Sources (edit these, never docs/index.html itself):
   app/demo/src/fonts/        the two fonts of the page (embedded as data URLs; SIL Open Font License 1.1)
   app/demo/src/js/*.js       page code, joined in file-name order
   app/demo/day_data.json     the games of the day (built by build_day_data.py)
+  app/demo/test_pool.json    generated test games; the page shows three of them, drawn at random (build_test_pool.py)
+  data/processed/games.csv   results before the day, for the standings
   results/baseline_report.txt, results/season_type_report.txt   accuracy numbers shown in the Model view
   results/v2/metrics.json, results/v2/sim_params.json           accuracy and parameters of the model shown in the page
   results/v2/model_health.json                                   model health by test season and month (src/v2/model_health.py)
@@ -86,12 +88,58 @@ def models():
     return model
 
 
+# Conferences of the 30 teams (league structure, not in the data), abbreviations as in data/processed/games.csv.
+CONF = {'East': ['ATL', 'BKN', 'BOS', 'CHA', 'CHI', 'CLE', 'DET', 'IND', 'MIA', 'MIL', 'NY', 'ORL', 'PHI', 'TOR', 'WSH'],
+        'West': ['DAL', 'DEN', 'GS', 'HOU', 'LAC', 'LAL', 'MEM', 'MIN', 'NO', 'OKC', 'PHX', 'POR', 'SA', 'SAC', 'UTAH']}
+# The NBA Cup final (New York - San Antonio, 16 Dec 2025) is a regular-season game in the data but does not count in the standings.
+CUP_FINAL = {401809839: ('2025-12-16', 'NY', 'SA')}
+
+
+def standings(date):
+    """Record of every team before the day: wins, losses and the current streak (+3: three wins, -2: two losses)."""
+    import csv
+    rows = [r for r in csv.DictReader(open(os.path.join(ROOT, 'data', 'processed', 'games.csv'), encoding='utf-8'))
+            if r['file_year'] == '2026' and r['season_type'] == '2' and r['is_valid'] == 'True']
+    for gid, (d, home, away) in CUP_FINAL.items():
+        r = [r for r in rows if int(r['game_id']) == gid]
+        assert len(r) == 1 and (r[0]['game_date'], r[0]['home_abbrev'], r[0]['away_abbrev']) == (d, home, away), 'cup final not found'
+    rows = sorted((r for r in rows if r['game_date'] < date and int(r['game_id']) not in CUP_FINAL),
+                  key=lambda r: (r['game_date'], int(r['game_id'])))
+    teams = CONF['East'] + CONF['West']
+    if {t for r in rows for t in (r['home_abbrev'], r['away_abbrev'])} != set(teams):
+        raise SystemExit('build_page: the teams of games.csv and the conference table differ')
+    rec = {t: [0, 0, 0] for t in teams}
+    for r in rows:
+        hw = int(r['home_final']) > int(r['away_final'])
+        for t, won in ((r['home_abbrev'], hw), (r['away_abbrev'], not hw)):
+            x = rec[t]; x[0 if won else 1] += 1
+            x[2] = (max(x[2], 0) + 1) if won else (min(x[2], 0) - 1)
+    return {'conf': CONF, 'rec': rec, 'n': len(rows)}
+
+
+def test_pool(day):
+    """Generated test games. Event types are numbered as in the day's list (DAY.types); texts that the day does not have
+    are numbered after it, in the list 'types' that the page appends to DAY.types."""
+    pool = json.load(open(os.path.join(ROOT, 'app', 'demo', 'test_pool.json'), encoding='utf-8'))
+    extra, remap = [], []
+    for t in pool['types']:
+        if t not in day['types'] and t not in extra:
+            extra.append(t)
+        remap.append(day['types'].index(t) if t in day['types'] else len(day['types']) + extra.index(t))
+    for g in pool['games']:
+        for e in g['ev']:
+            e[6] = remap[e[6]]
+    return {'types': extra, 'games': pool['games']}
+
+
 def data_block():
     """The generated JavaScript constants (one line each)."""
     day = json.load(open(os.path.join(ROOT, 'app', 'demo', 'day_data.json'), encoding='utf-8'))
     dumps = lambda x: json.dumps(x, ensure_ascii=False, separators=(',', ':'))
     model = models()
-    return 'const DAY=' + dumps(day) + ';\nconst ACC=' + dumps(accuracy()) + ';\nconst MODEL=' + dumps(model) + ';\n'
+    pool = test_pool(day)
+    return ('const DAY=' + dumps(day) + ';\nconst TESTPOOL=' + dumps(pool) + ';\nconst STAND=' + dumps(standings(day['date']))
+            + ';\nconst ACC=' + dumps(accuracy()) + ';\nconst MODEL=' + dumps(model) + ';\n')
 
 
 FONTS = [('Figtree', w, f'figtree-latin-{w}-normal.woff2') for w in (400, 500, 600, 700)] + \

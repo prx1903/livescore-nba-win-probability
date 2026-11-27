@@ -14,8 +14,8 @@ const pregameFav=g=>{const p=pct(g.pre);return p>=50?[g.home,true,p]:[g.away,fal
 function drawHero(g,st){
   const live=st.s==='live', pre=st.s==='pre', fin=st.s==='final';
   const fs=feedState(sel);
-  el('st').innerHTML=(g.syn?'<span class="chip">generated game</span>':'')
-    +(pre?`<span class="chip">Starts ${hhmm(g.tip)}</span>`
+  el('st').innerHTML=(g.syn?'<span class="chip test">Test game</span>':'')
+    +(pre?`<span class="chip">Starts ${tipTxt(g)}</span>`
      :live?`<span class="chip live"><span class="dot" style="margin:0"></span>${perName(st.pe)} · ${mmss(st.rem)}</span>`
      :`<span class="chip">Final${st.pe>4?' · OT':''}</span>`)
     +(!live?'':fs.s==='bad'?'<span class="chip warn">data stale</span>':fs.s==='warn'?'<span class="chip warn">data warning</span>'
